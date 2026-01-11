@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -20,11 +21,27 @@ import (
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
 
+// ErrorResponse defines model for ErrorResponse.
+type ErrorResponse struct {
+	Message string `json:"message"`
+}
+
+// TvDataSet Input TV data of the aggregator
+type TvDataSet struct {
+	Items *[]map[string]interface{} `json:"items,omitempty"`
+}
+
+// PutJSONRequestBody defines body for Put for application/json ContentType.
+type PutJSONRequestBody = TvDataSet
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// Main method, redirects to the EPG download
 	// (GET /)
 	Get(w http.ResponseWriter, r *http.Request)
+	// Add the TV data to the aggregated EPG
+	// (PUT /)
+	Put(w http.ResponseWriter, r *http.Request)
 	// Download the aggregated EPG
 	// (GET /epg.xml)
 	GetEpgXml(w http.ResponseWriter, r *http.Request)
@@ -37,6 +54,12 @@ type Unimplemented struct{}
 // Main method, redirects to the EPG download
 // (GET /)
 func (_ Unimplemented) Get(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusNotImplemented)
+}
+
+// Add the TV data to the aggregated EPG
+// (PUT /)
+func (_ Unimplemented) Put(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNotImplemented)
 }
 
@@ -60,6 +83,20 @@ func (siw *ServerInterfaceWrapper) Get(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.Get(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// Put operation middleware
+func (siw *ServerInterfaceWrapper) Put(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.Put(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -200,6 +237,9 @@ func HandlerWithOptions(si ServerInterface, options ChiServerOptions) http.Handl
 		r.Get(options.BaseURL+"/", wrapper.Get)
 	})
 	r.Group(func(r chi.Router) {
+		r.Put(options.BaseURL+"/", wrapper.Put)
+	})
+	r.Group(func(r chi.Router) {
 		r.Get(options.BaseURL+"/epg.xml", wrapper.GetEpgXml)
 	})
 
@@ -225,6 +265,31 @@ func (response Get302Response) VisitGetResponse(w http.ResponseWriter) error {
 	w.Header().Set("Location", fmt.Sprint(response.Headers.Location))
 	w.WriteHeader(302)
 	return nil
+}
+
+type PutRequestObject struct {
+	Body *PutJSONRequestBody
+}
+
+type PutResponseObject interface {
+	VisitPutResponse(w http.ResponseWriter) error
+}
+
+type Put201Response struct {
+}
+
+func (response Put201Response) VisitPutResponse(w http.ResponseWriter) error {
+	w.WriteHeader(201)
+	return nil
+}
+
+type Put400JSONResponse ErrorResponse
+
+func (response Put400JSONResponse) VisitPutResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+
+	return json.NewEncoder(w).Encode(response)
 }
 
 type GetEpgXmlRequestObject struct {
@@ -264,6 +329,9 @@ type StrictServerInterface interface {
 	// Main method, redirects to the EPG download
 	// (GET /)
 	Get(ctx context.Context, request GetRequestObject) (GetResponseObject, error)
+	// Add the TV data to the aggregated EPG
+	// (PUT /)
+	Put(ctx context.Context, request PutRequestObject) (PutResponseObject, error)
 	// Download the aggregated EPG
 	// (GET /epg.xml)
 	GetEpgXml(ctx context.Context, request GetEpgXmlRequestObject) (GetEpgXmlResponseObject, error)
@@ -322,6 +390,37 @@ func (sh *strictHandler) Get(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// Put operation middleware
+func (sh *strictHandler) Put(w http.ResponseWriter, r *http.Request) {
+	var request PutRequestObject
+
+	var body PutJSONRequestBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.Put(ctx, request.(PutRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "Put")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PutResponseObject); ok {
+		if err := validResponse.VisitPutResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetEpgXml operation middleware
 func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 	var request GetEpgXmlRequestObject
@@ -349,35 +448,17 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
-	"El+P0Upjb4dBEk1k/xcAAP//hONorwgUAAA=",
+	"H4sIAAAAAAAC/6xUT0/jOhD/Kta8d4yaAu+UG++1D1UCqQK0QlrtwdiTxGziMeMJpUL97is7LdA/Yi97",
+	"qVxnMvP7N3kDQ30gj14iVG8QTYu9zsc5M/EtxkA+YroITAFZHObHPcaom/xA1gGhgijsfAObTQGMz4Nj",
+	"tFB9fy/8UewK6fEJjcCmgPuXmRZ9h5LaWIyGXRBHHipY+DCIuv+mrBatqFbSotJNw9hoIYbiAI8T7PcP",
+	"R9O2F5pZrzPMg4p05XxNx2Aul4tCSatFuahiqxmtWjlplSEfhx45JoRaMcahE+cbNV9eQQHipEsT5sur",
+	"T9jV5XIBBbwgx7H92WQ6mSaEFNDr4KCCi3xVQNDSZjZl+mlGpRJvnaAtLFRwhQJJ8tGpXHwxPT8mcYvW",
+	"MRpRQllMSyvfkbYKvQ3kfOrSorbIucc1GT2+uYtFOuGr7kPmVGJoJq99B8VRALKSceh7zWuo4EY7r3qU",
+	"lmyheIsi7mAkbXZQkgZhOMFxOYwcnweM8i/ZdSox5AV9rtYhdG7EWz7FQ9B/M9ZQwV/lR9jLbdLLjwhm",
+	"1Ae+j+l7HLztMFlsWu09dhE+Z1x4wM2BA+fTs2MH0qScoMEYjLEeum6ttLWYif8znf4xVvvLe4LZHSVD",
+	"UlJdVCsm34yBTo64vHqJOewbeWltLtht5dbBXbLR5tind97D8UVo56F5yPE5EO4rFbYtP0TYZ/Vwc73F",
+	"NlF3iBkd1bUzTndqdj9TNfGYfRTtuqjI5781ca+lUq1IiFVZrtxPl+DLy4S4KZ23+DoJbSjzgP9z9QRO",
+	"fkD2AX1efLSqZupVnz4RoUMVaWCDcX/t/iPv0Xy1eKajiL/futluvU9atNn8CgAA//+G3GME+wUAAA==",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

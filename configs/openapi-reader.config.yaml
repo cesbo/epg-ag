@@ -5,4 +5,4 @@ generate:
   chi-server: true
   strict-server: true
   embedded-spec: true
-  models: false
+  models: true

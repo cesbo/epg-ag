@@ -14,7 +14,26 @@ paths:
             Location:
               schema:
                 type: string
-                example: "/epg.xml"
+                example: '/epg.xml'
+
+    put:
+      summary: Add the TV data to the aggregated EPG
+      requestBody:
+        description: A data bundle of channels
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TvDataSet'
+      responses:
+        '201':
+          description: Data is successfully added  
+        '400':
+          description: Something is wrong with the input data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 
   /epg.xml:
     get:
@@ -32,8 +51,12 @@ paths:
               schema:
                 # https://wiki.xmltv.org/index.php/XMLTVFormat
                 # https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
-                $ref: '#/components/schemas/tv'
+                type: object
+                description: 'XMLTV data. See the official DTD for the details on the format: https://wiki.xmltv.org/index.php/XMLTVFormat.'
+
 components:
   schemas:
-    tv:
-      $ref: ./schemas/tv.yaml
+    TvDataSet:
+      $ref: ./schemas/tv-dataset.yaml
+    ErrorResponse:
+      $ref: ./schemas/error-response.yaml
