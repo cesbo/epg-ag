@@ -59,4 +59,10 @@ components:
     EpgData:
       $ref: ./schemas/epg-data.yaml
     ErrorResponse:
-      $ref: ./schemas/error-response.yaml
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+
