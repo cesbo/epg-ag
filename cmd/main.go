@@ -17,10 +17,13 @@ import (
 const (
 	DEFAULT_APPLICATION_PORT = 5000
 	HEADER_READ_TIMEOUT      = 3 * time.Second
+	DEFAULT_EXPIRATION_HOURS = 12
 )
 
 func main() {
 	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, "Port that is used to serve application")
+	_ = flag.Int("expire", DEFAULT_EXPIRATION_HOURS, "Number of hours to store the parts of EPG data")
+
 	flag.Parse()
 
 	port := fmt.Sprintf(":%d", *portArg)
