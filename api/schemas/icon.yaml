@@ -1,18 +1,15 @@
-components:
-  schemas:
-    icon:
-      type: object
-      description: An icon associated with the element that contains it.
-      required:
-        - src
-      properties:
-        src:
-          type: string
-          format: uri
-          description: uri of image
-        width:
-          type: integer
-          description: width of image
-        height:
-          type: integer
-          description: height of image
+type: object
+description: An icon associated with the element that contains it.
+required:
+  - src
+properties:
+  src:
+    type: string
+    format: uri
+    description: uri of image
+  width:
+    type: integer
+    description: width of image
+  height:
+    type: integer
+    description: height of image

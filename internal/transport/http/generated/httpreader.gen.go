@@ -20,6 +20,67 @@ import (
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
 
+// Tv The root element, tv.
+type Tv struct {
+	Channel *[]struct {
+		// DisplayName A user-friendly name for the channel - maybe even a channel number.
+		// List the most canonical / common ones first and the most obscure names last.
+		// The lang attribute follows RFC 1766.
+		DisplayName *[]string `json:"display_name,omitempty"`
+
+		// Icon An icon associated with the element that contains it.
+		Icon *struct {
+			// Height height of image
+			Height *int `json:"height,omitempty"`
+
+			// Src uri of image
+			Src string `json:"src"`
+
+			// Width width of image
+			Width *int `json:"width,omitempty"`
+		} `json:"icon,omitempty"`
+
+		// Id Unique channel identifier
+		Id string `json:"id"`
+	} `json:"channel,omitempty"`
+
+	// Date Дата создания файла в формате XMLTV (YYYYMMDDhhmmss [+-]ZZZZ или сокращённый)
+	Date *string `json:"date,omitempty"`
+
+	// GeneratorInfoName The name of the program, that generated the file. Preferrably, prog/version.
+	GeneratorInfoName *string `json:"generator-info-name,omitempty"`
+
+	// GeneratorInfoUrl A link to the program, that generated the file.
+	GeneratorInfoUrl *string `json:"generator-info-url,omitempty"`
+
+	// SourceDataUrl URL where the actual data is grabbed from.
+	//
+	// This should link directly to the machine-readable data files if possible,
+	// but it's not rigorously defined what 'actual data' means.
+	//
+	// If you are parsing the data from human-readable pages, then it's more appropriate
+	// to link to them with the source-info stuff and omit this attribute.
+	SourceDataUrl *string `json:"source-data-url,omitempty"`
+
+	// SourceInfoName The link text for that URL.
+	//
+	// It should generally be the human-readable name of your listings supplier.
+	//
+	// Sometimes the link text might be printed without the link itself,
+	// in hardcopy listings for example.
+	SourceInfoName *string `json:"source-info-name,omitempty"`
+
+	// SourceInfoUrl A URL describing the data source in some human-readable form.
+	//
+	// So if you are getting your listings from SAT.1,
+	// you might set this to the URL of a page explaining how to
+	// subscribe to their feed.
+	//
+	// If you are getting them from a website, the URL might be the index
+	// of the site or at least of the TV listings section.
+	SourceInfoUrl *string `json:"source-info-url,omitempty"`
+}
+
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
 	// Main method, redirects to the EPG download
@@ -349,25 +410,29 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/6xW224cRRD9lVKDFFDGu2sHeNi3iESRJVuyEieKzaKoZ6ZmpqFvqq6xvYosBcQL4gEh",
-	"8SErBCIhJN8w+0eoe2Z3fUkIEF7s2Z66nDp1pqqfisIZ7yxaDmL6VISiQSMvPj7hkyd8Eg9KDAUpz8pZ",
-	"MRWHDQI5x4AaDVrOgE9GIhOenEdihSlIKRmv+3Y/d4vlt90Clt90r7vfu1+7Rfeqe778EZbfdYvuRfey",
-	"W0D3S/z1evms+zNZ/waP9/cOH8FHR0dHR/v7d+40jTEhwBc3t748Pj4+hu5597J73sf8Y/msWyy/X/7U",
-	"vepeLX/oXnwsMoFn0niNYip2JjufTba3tyeffLozmcDNyc5kIjLBcx/fBiZla5GJM6MjeMlMKm9jJUwt",
-	"np9nokaLJNnRlrKV27LS4Jspim/AVcANgidXkzQZcCMZhhBYpneV0jiCA8IKiWSu51kyH58gBeXs6H3Q",
-	"taSvg7sNWtmvgd0/gyYyUTkyksVUtKT+FZzgWipwq5Qs34zl4f09OG2QMOWTBbdSQzQHFaAmmedYQkXO",
-	"jGZ2Zg8bFSA0rtVlX0OpCAvW81UxRhaNsrhFKEuZa+xDxTICqAq8C0HlGrOZzVsGxTcCWMdAqnbk2qDn",
-	"UGKlLJZwGtm4cQHQDTAobUg4diuYuxYkIXhJQdk6Ze+TkTPQtEbaDQovawyRYbR9UuMIQfr4xZCSjDPL",
-	"7mJXDJwqblLQgcLYTgjcVhVIW4IzioEjHWvWRzP7P7TqHaLuMeIZQ+Wol8zD+3sjSKzwqje9irSeQ943",
-	"9gofq09j7loCrQIrWwcIrfdaISWKHziDrAyG5L9Ja1TdcAzrSdmo00iUa3ljpjigrrKZVRYaSWXh/HyT",
-	"JMIepkFP2H9j6C0fVpRzf5ZfEkXvCspCcOYaHbFnQ9FRpStp1cgR8xWWkr4e3D4cbWczG017RgIOehi+",
-	"hIjEVSCT9gDPvJbKxmiNOwV2MxvaPOHEwUMRVIjlVX2vQCRRptwSTjEPijFbJ1o3JR4oW+LZzA6TLxqC",
-	"I5AMGmXg1UQ8fHSh8VhEBt9LwOdrU5d/hQWLdBR79YY+HewO4y6NE0mDjKBwNrQGKfTUEYZWp+rvHtyL",
-	"WBSnHXL34B7Iuias46SF2we7IhPDuBZTsT2ajCbiPBPOo5Veiam4lY4y4SU3aTuO458aOf6LW1NGaLul",
-	"mIp7yCIThME7G/pVemuyc72I+9gPv1XDS3dqtZMloC29UzZGaVCWSCnGnitk77na7/FpsxfH6OtRJPcq",
-	"5efnicnQGiNpLqZiXyoLBrlxZQY0oFjrLnKzgiKi4zrw3xR819ePU+pLZcfNPI3XFMtok6OMA6KvYzyE",
-	"3NTyIWElpuKD8eZeMx5uMuPLN5pU0GU2L7Z02DhgYvO9Xo3gcJnQz521vW7fRmmhXcB383ln1bi0ATcY",
-	"ouai7V8BAAD//1FsfhmpCQAA",
+	"H4sIAAAAAAAC/6RW4WocORJ+lUJ3kDvSHo+duxzMvxDngsEG4zghdiYEdXd1t+6kUkdS2x5CIHfsn2V/",
+	"LAv7IGbZZZPNJs/Q80ZLqbs9tttxwuaPPaORqr766tNXeiUya2pLSMGL2SvhswqNvPjxRVZJItS8lKPP",
+	"nKqDsiRmYguDVNqDLUDCsCsRtbM1uqAwRsmVr7VcvCBpcBziHjQe3VrhFFKuF8C7oLAOQoVDSFgDIxcp",
+	"Ah4jrTIBNSZFN5nTjvIhHjDWB8gkWVKZ1LAOmTXGElhCD4VyPoCkfLXVpj5rHMasHrT0YTKngwpBSypB",
+	"huBU2gQGpLU98bD/7/uw8a+7dydzEolQAU0sMSxqFDPhg1NUitfJsCCdkwv+rjIu9pX4q8NCzMRf1lec",
+	"r/csD/9fxL18Jh+z9ZjUy2bFi8qRgioUOpFcBfE6EQ5fNsphLmbPONrz8z02/Q9mgZNcSjpuDgH/ANJ7",
+	"mykZMIcTFarIH2o0SEy7DJBZClKRBxUmIwFUqMoqjKN36yweZWSJqxIUBSzRRXwuGx9snLp4qrDOyNCt",
+	"j3lIxInKQzWOEpdvyn6FQYZyHYXheBybJeSsDQNLCYTjMTEX7tW5lL5EIcO5q0JLxKnhaIw8l+Ga29b+",
+	"2J4t/9+ewfJ/7cf21/bn9qz90L5dfg/Lb9qz9l37vj2D9if+9nH5pv097v4Fnu7uHDyBvx0eHh7u7m5t",
+	"VZUx3sOz22vPj46OjqB9275v33Yxf1u+ac+W3y5/aD+0H5bfte/+LhKBp9LUmoFuTjfvTjc2Nqb/+Ofm",
+	"dAq3p5vT6ahnQx3i/AKKWXANcl0lEjoZrFtTVNi1602F6Y9GYouo1drZ0kmTdGLtQ2DnA4XSOIE9hwU6",
+	"J1O9SOL29WN0XlmafA26xunrHE8r+i8E+2XQPifwm+B427gM13IZ5PVYHu/vwEmFDmM+mYVGauDtoDyU",
+	"TqYp5lA4ayZzYmNUHnxlG513NeTKYRb0YijGyKxShGsOZS5TjV0oLsODKqC23qtUYzKntAmgwi0PZAM4",
+	"VVpnG68XkGOhiG2G2bh1AdAtMCjJRxzbBSxsA9Ih1NJ5RWXM3iVz1kDVGEkrFLUs0TPDSF1SYx2CrPk2",
+	"Ora1OQV7sStmZXM9hdxO8KEpijhArFHsfMqvZkQ3Er62VZ8RdYcRT0M/ImWAx/s7E4ishKE3nYq0XkDa",
+	"NfYKH8PVWNjGgVY+KCo9+KautYrzdE6PrMGgeCiGS2lNtOyUdcs+2c0D24TVNhU86iKZkyKopMszWy9W",
+	"SRh27wYdYX+OoU9cLJZzt5ZeEkV3FBSBt2ZEB/esL5pVOkirxMCYr7AU9fXo3sFkI5kTb+0Y8djrob8J",
+	"jCS+ilh7gKe1loo4WmVPINg5+SaNOLE/oRwUiPlVfQ8goihjbgknmHoVMDlPdN4UXlCU4+mceufjjWAd",
+	"yAAapQ+DIx48udB4zJjBrxLw69Fg5CXu1TV92tvu7S7aiXTDsyKz5BuDrn9QOvSNjtU/2HvIWFSIM+TB",
+	"3kOQZemwZKeFe3vbIhG9XYuZ2JhMJ1OejbZGkrUSM3EnLiWilqGKU3ad/5QYHyU8kSVD287FTDzEIHju",
+	"+9qS78b0nenmuIh97MxvaHhuT0hbmQNSXltFHKVCmaOLMXZsJruTw7OaP63m4jrW5YTJHb/jIpO+MUa6",
+	"hZiJXakIDIbK5gm4HsW57pibAUp8wZwHvqHgB3X5NKa+VDZPZn6kWApI8aBkg+jqWO9Drmq56eESjjs9",
+	"XKbwYh/7MQOGO17rwXf9ZRbvW6JOrJ/iMdPW4+dJ3Bq6FcfeCgMLjff+EQAA//+2ZpCBFQ0AAA==",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

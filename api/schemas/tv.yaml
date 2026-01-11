@@ -1,80 +1,70 @@
-components:
-  schemas:
-    tv:
-      type: object
-      description: The root element, tv.
-      properties:
-        date:
-          type: string
-          description: Дата создания файла в формате XMLTV (YYYYMMDDhhmmss [+-]ZZZZ или сокращённый)
-          example: "20260111045200 +0200"
-          xml:
-            attribute: true
+type: object
+description: The root element, tv.
+properties:
+  date:
+    type: string
+    description: Дата создания файла в формате XMLTV (YYYYMMDDhhmmss [+-]ZZZZ или сокращённый)
+    example: "20260111045200 +0200"
+    xml:
+      attribute: true
 
-        source-info-url:
-          type: string
-          format: uri
-          description: |
-            A URL describing the data source in some human-readable form.
+  source-info-url:
+    type: string
+    format: uri
+    description: |
+      A URL describing the data source in some human-readable form.
 
-            So if you are getting your listings from SAT.1,
-            you might set this to the URL of a page explaining how to
-            subscribe to their feed.
+      So if you are getting your listings from SAT.1,
+      you might set this to the URL of a page explaining how to
+      subscribe to their feed.
 
-            If you are getting them from a website, the URL might be the index
-            of the site or at least of the TV listings section.
-          xml:
-            attribute: true
+      If you are getting them from a website, the URL might be the index
+      of the site or at least of the TV listings section.
+    xml:
+      attribute: true
 
-        source-info-name:
-          type: string
-          description: |
-            The link text for that URL. 
+  source-info-name:
+    type: string
+    description: |
+      The link text for that URL. 
 
-            It should generally be the human-readable name of your listings supplier.
+      It should generally be the human-readable name of your listings supplier.
 
-            Sometimes the link text might be printed without the link itself,
-            in hardcopy listings for example.
-          xml:
-            attribute: true
+      Sometimes the link text might be printed without the link itself,
+      in hardcopy listings for example.
+    xml:
+      attribute: true
 
-        source-data-url:
-          type: string
-          format: uri
-          description: |
-            URL where the actual data is grabbed from.
+  source-data-url:
+    type: string
+    format: uri
+    description: |
+      URL where the actual data is grabbed from.
 
-            This should link directly to the machine-readable data files if possible,
-            but it's not rigorously defined what 'actual data' means.
+      This should link directly to the machine-readable data files if possible,
+      but it's not rigorously defined what 'actual data' means.
 
-            If you are parsing the data from human-readable pages, then it's more appropriate
-            to link to them with the source-info stuff and omit this attribute.
-          xml:
-            attribute: true
+      If you are parsing the data from human-readable pages, then it's more appropriate
+      to link to them with the source-info stuff and omit this attribute.
+    xml:
+      attribute: true
 
-        generator-info-name:
-          type: string
-          description: The name of the program, that generated the file. Preferrably, prog/version.
-          xml:
-            attribute: true
+  generator-info-name:
+    type: string
+    description: The name of the program, that generated the file. Preferrably, prog/version.
+    xml:
+      attribute: true
 
-        generator-info-url:
-          type: string
-          format: uri
-          description: A link to the program, that generated the file.
-          xml:
-            attribute: true
+  generator-info-url:
+    type: string
+    format: uri
+    description: A link to the program, that generated the file.
+    xml:
+      attribute: true
 
-        # channel:
-        #   type: array
-        #   items:
-        #     $ref: './channel.yaml#/components/schemas/channel'
-        #   xml:
-        #     wrapped: false
-
-        # programme:
-        #   type: array
-        #   items:
-        #     $ref: './programme.yaml#/components/schemas/programme'
-        #   xml:
-        #     wrapped: false
+  channel:
+    type: array
+    items:
+      $ref: ./channel.yaml
+    xml:
+      wrapped: false
