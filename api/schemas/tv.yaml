@@ -65,16 +65,16 @@ components:
           xml:
             attribute: true
 
-        channel:
-          type: array
-          items:
-            $ref: './channel.yaml#/components/schemas/channel'
-          xml:
-            wrapped: false
+        # channel:
+        #   type: array
+        #   items:
+        #     $ref: './channel.yaml#/components/schemas/channel'
+        #   xml:
+        #     wrapped: false
 
-        programme:
-          type: array
-          items:
-            $ref: './programme.yaml#/components/schemas/programme'
-          xml:
-            wrapped: false
+        # programme:
+        #   type: array
+        #   items:
+        #     $ref: './programme.yaml#/components/schemas/programme'
+        #   xml:
+        #     wrapped: false

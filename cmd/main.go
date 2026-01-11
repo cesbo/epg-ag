@@ -11,6 +11,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
+//go:generate go tool oapi-codegen -config ../configs/openapi-reader.config.yaml ../api/reader-api.yaml
+
 const (
 	DEFAULT_APPLICATION_PORT = 5000
 	HEADER_READ_TIMEOUT      = 3 * time.Second

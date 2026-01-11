@@ -30,10 +30,5 @@ paths:
           content:
             application/xml:
               schema:
-                $ref: "#/components/schemas/XMLTV"
-
-components:
-  # https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
-  schemas:
-    XMLTV:
-      $ref: './schemas/tv.yaml#/components/schemas/tv'
+                # https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
+                $ref: './schemas/tv.yaml#/components/schemas/tv'
