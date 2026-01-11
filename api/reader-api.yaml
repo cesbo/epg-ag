@@ -57,7 +57,55 @@ paths:
 components:
   schemas:
     EpgData:
-      $ref: ./schemas/epg-data.yaml
+      type: object
+      description: Input TV data of the aggregator
+      required:
+        - name
+        - items
+        - channels
+      properties:
+        name:
+          type: string
+          description: Deprecated
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpgDataItem'
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/EpgDataChannel'
+
+    EpgDataItem:
+      type: object
+      required:
+        - channel
+        - title
+        - subtitle
+        - desc
+      properties:
+        channel:
+          type: string
+        title:
+          type: string
+        subtitle:
+          type: string
+        desc:
+          type: string
+
+    EpgDataChannel:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          description: ID of the channel in the EPG
+          type: string
+        name:
+          description: Human-readable name of the channel
+          type: string
+
     ErrorResponse:
       type: object
       required:

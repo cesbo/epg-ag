@@ -23,22 +23,28 @@ import (
 
 // EpgData Input TV data of the aggregator
 type EpgData struct {
-	Channels []struct {
-		// Id ID of the channel in the EPG
-		Id string `json:"id"`
-
-		// Name Human-readable name of the channel
-		Name string `json:"name"`
-	} `json:"channels"`
-	Items []struct {
-		Channel  string `json:"channel"`
-		Desc     string `json:"desc"`
-		Subtitle string `json:"subtitle"`
-		Title    string `json:"title"`
-	} `json:"items"`
+	Channels []EpgDataChannel `json:"channels"`
+	Items    []EpgDataItem    `json:"items"`
 
 	// Name Deprecated
 	Name string `json:"name"`
+}
+
+// EpgDataChannel defines model for EpgDataChannel.
+type EpgDataChannel struct {
+	// Id ID of the channel in the EPG
+	Id string `json:"id"`
+
+	// Name Human-readable name of the channel
+	Name string `json:"name"`
+}
+
+// EpgDataItem defines model for EpgDataItem.
+type EpgDataItem struct {
+	Channel  string `json:"channel"`
+	Desc     string `json:"desc"`
+	Subtitle string `json:"subtitle"`
+	Title    string `json:"title"`
 }
 
 // ErrorResponse defines model for ErrorResponse.
@@ -463,20 +469,19 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/6xVTW/jNhD9KwTbo2J5d3vSLa3d1MAGMJKgCFAUxVgcSUwlkhmO4hiB/3tBSnJsS3GK",
-	"oheLMsk377350JvMbeOsQcNeZm/S5xU2EJdLVy6AISwV+py0Y22NzOTKuJbFw+9CAYOwheAKBZQlYQls",
-	"SSbSkXVIrDEC5RUYg3Vca8YmLn4kLGQmf0jf46d98OH5F7ryKsS46hHkPpG8cygzCUSwC+8HwP+GHG5N",
-	"wRpocKx8gY4wB0YlD1c8kzal3O8TSfjcakIlsz86gIFe8u7Bn4eLdvOEOYdgSyJLd+idNT5GPfWvQe+h",
-	"jBuXYw4Hp2J86OkonFYTKV8Mee6vCW3i63J9M7biI/t+axswV4SgYFOjCIfOYD+1VQfnI/q/EhnTO1J4",
-	"JH3EPDCe3PDthjXXOLn50c4Z+yOV8cIRah95rCpgaFPYsZ3X61UiuAIW2gtfAaESW82VyK3xbYPkg7sg",
-	"CH1bszblkK2OrFyub47aVlyvVzKRL0i+g/8ym8/mQZx1aMBpmclv8a9EOuAqOpmGnxI5PILDEKitlMzk",
-	"DbIM4ruijoe/zb+ORdyh0oQ5C7axEJTdmtqCEmiUs9oElApBIUWM7zaH7uYwq8IKX6FxUVOKrpy9NlOF",
-	"FJ30bdMA7WQmb0Eb0SBXViWCehZ+oBG8GagED1w7oXHddhqfW/T8s1W7WFzWMJp4Gpyrdcc3ffLnpC/N",
-	"qWH2Rs5nWe/G7qY1qo7tcxgtx7XG1OL+zP+v8y8TIy2Ahfpp8xy9L9q63glQCqPsn+bz/0/TyZSbUHZv",
-	"QzpCnWovtmRN2ZVzyIeO3xzVeXKcxmul4oHhc9Tnb6hrVLHow51DaVwo2aUrH2PxnBl3yYUe8t2EU1WP",
-	"t997bjNxjxjZ2aLQuYZaLB4WorDUVT4y6NoL203WwlIDnImK2fksTbf6bx3o88vMUplqo/B15iqXxgC/",
-	"xtMzOTk+Tgkdtz0qUZBtRBMGhKtReNtSjv606X6xxmB+qe3y2nr8vOcWQ3NPpmi//ycAAP//VCxkRo4I",
-	"AAA=",
+	"H4sIAAAAAAAC/6xVTY/bNhD9KwTbo2o5SU+6bWN3ayABjCQoAhQ9jMmRxFT8WHK0XmPh/16Qkvwhab1b",
+	"oJddyhrOvPfmzeiZC6udNWgo8OKZB1GjhnRcu2oFBPEoMQivHClreME3xrXEvv3JJBAwWzKqkUFVeayA",
+	"rOcZd9469KQwJRI1GINNOitCnQ4/eyx5wX/Kz/XzvnjeV/7Y3ePHjNPBIS84eA+H+HxK81/ybQj1XDID",
+	"GqcsV+g8CiCU/HQlkFem4sdjxj0+tMqj5MVfXYIBVHbm+/fpot39QEGx2Ihb8TwSS8kZwVeDyn1qpkx6",
+	"XG/vp+BeIvRHq8H84hEk7BpkMWiU9lWiKmqRst+glmSe8BJnwhO8Eefsi9DuSFGDsy9fejPCfMEtXbjI",
+	"2lee5eK99V8wOGsCTtloDAGqN1QfAqc1YqQypZ026m67yRjVQEwFFmrwKNleUc2ENaHV6EPsGzCPoW1I",
+	"mWrwQScIX2/vL8aR3W03POOP6EOX/t1iuVhGjtahAad4wT+knzLugOrEL49/KqT4L/KGCG0jecHvkXik",
+	"2CmTgj8s309JfEGpPApiZJPFpN2bxoJkaKSzysQsNYJEn3J8sgK6m8MOiid8Au0SpxxdtXjScxZNSoZW",
+	"a/AHXvDPoAzTSLWVGfM9ijDAiNoMUKIGrp3huG07jg8tBvrNykMysDWEJkWDc43q8OY/whj0GzZR1/1R",
+	"17t1umuNbNJgntbIpaPIt3gc6f9++W5mfcVk0T+tEBhC2TbNgYGUmGj/ulz+f5yuRmWG2Vcb2xF9qgLb",
+	"e2uqzs6xHyp9S2SnyWUb76RMAcNnpu/f4GuUyfTxzskaNyy7dtX3ZJ6RcLdU6FOeRbhm9f3zpx7bgn1F",
+	"TOhsWSqhoGGrbytWWt85HwlUE5jtdnZpvQYqWE3kQpHne/WPivDpcWF9lSsj8WnhapenAr+n6AWfXR/X",
+	"gC7HHiUrvdVMxwXhGmTBtl5guB66j9YYFLfGTjQ24OsztxqGe7ZFx+O/AQAA//8BECXtZggAAA==",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file
