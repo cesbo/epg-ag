@@ -11,7 +11,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
-//go:generate go tool oapi-codegen -config ../configs/openapi-reader.config.yaml ../api/reader-api.yaml
+//go:generate go tool oapi-codegen -config ../configs/openapi.config.yaml ../api/aggregator-api.yaml
 //go:generate go tool goxmlstruct --package-name httpapi --output ../internal/transport/http/generated/epg.gen.go ../assets/epg_example.xml
 
 const (
