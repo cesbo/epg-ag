@@ -1,0 +1,59 @@
+components:
+  schemas:
+    programme:
+      type: object
+      required: 
+        - channel
+        - start
+        - stop
+        - title
+      properties:
+        channel:
+          type: string
+          description: Идентификатор канала
+        start:
+          type: string
+          format: date-time
+          description: Время начала передачи
+        stop:
+          type: string
+          format: date-time
+          description: Время окончания передачи
+        title:
+          type: array
+          items:
+            type: object
+            required: 
+              - value
+            properties:
+              value:
+                type: string
+                description: Название передачи
+              lang:
+                type: string
+                description: Язык (опционально)
+        desc:
+          type: array
+          items:
+            type: object
+            required:
+              - value
+            properties:
+              value:
+                type: string
+                description: Описание передачи
+              lang:
+                type: string
+                description: Язык (опционально)
+        category:
+          type: array
+          items:
+            type: object
+            required: [value]
+            properties:
+              lang:
+                type: string
+                description: Язык (опционально)
+              value:
+                type: string
+                description: Категория передачи

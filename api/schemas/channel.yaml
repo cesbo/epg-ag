@@ -1,0 +1,18 @@
+components:
+  schemas:
+    channel:
+      description: Details of a channel
+      properties:
+        id:
+          type: string
+          description: Unique channel identifier
+        display_name:
+          type: array
+          items:
+            type: string
+          description: |
+            A user-friendly name for the channel - maybe even a channel number.
+            List the most canonical / common ones first and the most obscure names last.
+            The lang attribute follows RFC 1766.
+        icon:
+          $ref: "./icon.yaml#/components/schemas/icon"

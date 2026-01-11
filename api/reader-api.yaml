@@ -1,0 +1,39 @@
+openapi: 3.0.0
+info:
+    title: EPG aggregator API
+    version: 1.0.0
+    description: API, that is shared with consumers of a resulting EPG
+paths:
+  /:
+    get:
+      summary: Main method, redirects to the EPG download
+      responses:
+        '302':
+          description: Redirect to the download endpoint
+          headers:
+            Location:
+              schema:
+                type: string
+                example: "/epg.xml"
+
+  /epg.xml:
+    get:
+      summary: Download the aggregated EPG
+      responses:
+        '200':
+          description: EPG aggregated from multiple sources
+          headers:
+            Connection:
+              schema:
+                type: string
+                example: close
+          content:
+            application/xml:
+              schema:
+                $ref: "#/components/schemas/XMLTV"
+
+components:
+  # https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
+  schemas:
+    XMLTV:
+      $ref: './schemas/tv.yaml#/components/schemas/tv'

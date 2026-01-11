@@ -1,3 +1,4 @@
 package database
 
-func someRepository() {}
+type Repository interface {
+}
