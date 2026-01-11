@@ -1,59 +1,75 @@
-components:
-  schemas:
-    programme:
+type: object
+description: Details of a single programme transmission
+required:
+  - channel
+  - start
+properties:
+  # Attributes
+  start:
+    description: Time of the broadcast start
+    type: string
+    format: date-time
+    xml:
+      attribute: true
+  stop:
+    description: Time of the broadcast finish
+    type: string
+    format: date-time
+    xml:
+      attribute: true
+  pdc-start:
+    description: Time of the broadcast start (specific to PDC)
+    type: string
+    format: date-time
+    xml:
+      attribute: true
+  vps-start:
+    description: Time of the broadcast start (specific to VPS)
+    type: string
+    format: date-time
+    xml:
+      attribute: true
+  showview:
+    description: Time code of the broadcase start (specific for Gemstar's Showview)
+    type: string
+    xml:
+      attribute: true
+  videoplus:
+    description: Time code of the broadcase start (specific for VideoPlus)
+    type: string
+    xml:
+      attribute: true
+  channel:
+    description: ID of the channel with this programme
+    type: string
+    xml:
+      attribute: true
+  clumpidx:
+    description: |
+      TV listings sometimes have the problem of listing two or more
+      programmes in the same timeslot, such as 'News; Weather'.  We call
+      this a 'clump' of programmes, and the 'clumpidx' attribute
+      differentiates between two programmes sharing the same timeslot and
+      channel.  In this case News would have clumpidx="0/2" and Weather
+      would have clumpidx="1/2".  If you don't have this problem, be
+      thankful!
+    type: string
+    xml:
+      attribute: true
+
+  # Elements
+  title:
+    description: Programme title, eg 'The Simpsons'
+    type: array
+    items:
       type: object
-      required: 
-        - channel
-        - start
-        - stop
-        - title
+      required:
+        - value
       properties:
-        channel:
+        value:
           type: string
-          description: Идентификатор канала
-        start:
+        lang:
           type: string
-          format: date-time
-          description: Время начала передачи
-        stop:
-          type: string
-          format: date-time
-          description: Время окончания передачи
-        title:
-          type: array
-          items:
-            type: object
-            required: 
-              - value
-            properties:
-              value:
-                type: string
-                description: Название передачи
-              lang:
-                type: string
-                description: Язык (опционально)
-        desc:
-          type: array
-          items:
-            type: object
-            required:
-              - value
-            properties:
-              value:
-                type: string
-                description: Описание передачи
-              lang:
-                type: string
-                description: Язык (опционально)
-        category:
-          type: array
-          items:
-            type: object
-            required: [value]
-            properties:
-              lang:
-                type: string
-                description: Язык (опционально)
-              value:
-                type: string
-                description: Категория передачи
+          description: Language of this specific localization
+          xml:
+            attribute: true

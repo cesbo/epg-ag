@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/go-chi/chi/v5"
@@ -44,7 +45,7 @@ type Tv struct {
 		Id string `json:"id"`
 	} `json:"channel,omitempty"`
 
-	// Date Дата создания файла в формате XMLTV (YYYYMMDDhhmmss [+-]ZZZZ или сокращённый)
+	// Date File creation date (ISO 8601)
 	Date *string `json:"date,omitempty"`
 
 	// GeneratorInfoName The name of the program, that generated the file. Preferrably, prog/version.
@@ -52,6 +53,44 @@ type Tv struct {
 
 	// GeneratorInfoUrl A link to the program, that generated the file.
 	GeneratorInfoUrl *string `json:"generator-info-url,omitempty"`
+	Programme        *[]struct {
+		// Channel ID of the channel with this programme
+		Channel string `json:"channel"`
+
+		// Clumpidx TV listings sometimes have the problem of listing two or more
+		// programmes in the same timeslot, such as 'News; Weather'.  We call
+		// this a 'clump' of programmes, and the 'clumpidx' attribute
+		// differentiates between two programmes sharing the same timeslot and
+		// channel.  In this case News would have clumpidx="0/2" and Weather
+		// would have clumpidx="1/2".  If you don't have this problem, be
+		// thankful!
+		Clumpidx *string `json:"clumpidx,omitempty"`
+
+		// PdcStart Time of the broadcast start (specific to PDC)
+		PdcStart *time.Time `json:"pdc-start,omitempty"`
+
+		// Showview Time code of the broadcase start (specific for Gemstar's Showview)
+		Showview *string `json:"showview,omitempty"`
+
+		// Start Time of the broadcast start
+		Start time.Time `json:"start"`
+
+		// Stop Time of the broadcast finish
+		Stop *time.Time `json:"stop,omitempty"`
+
+		// Title Programme title, eg 'The Simpsons'
+		Title *[]struct {
+			// Lang Language of this specific localization
+			Lang  *string `json:"lang,omitempty"`
+			Value string  `json:"value"`
+		} `json:"title,omitempty"`
+
+		// Videoplus Time code of the broadcase start (specific for VideoPlus)
+		Videoplus *string `json:"videoplus,omitempty"`
+
+		// VpsStart Time of the broadcast start (specific to VPS)
+		VpsStart *time.Time `json:"vps-start,omitempty"`
+	} `json:"programme,omitempty"`
 
 	// SourceDataUrl URL where the actual data is grabbed from.
 	//
@@ -410,29 +449,35 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
+	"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",
+	"0trb5SBEE9tfAwAA//8awif2QBMAAA==",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

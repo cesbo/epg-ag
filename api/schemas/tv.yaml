@@ -68,3 +68,10 @@ properties:
       $ref: ./channel.yaml
     xml:
       wrapped: false
+
+  programme:
+    type: array
+    items:
+      $ref: ./programme.yaml
+    xml:
+      wrapped: false

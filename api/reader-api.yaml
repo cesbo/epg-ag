@@ -30,6 +30,7 @@ paths:
           content:
             application/xml:
               schema:
+                # https://wiki.xmltv.org/index.php/XMLTVFormat
                 # https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
                 $ref: '#/components/schemas/tv'
 components:
