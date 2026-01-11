@@ -3,7 +3,7 @@ description: The root element, tv.
 properties:
   date:
     type: string
-    description: Дата создания файла в формате XMLTV (YYYYMMDDhhmmss [+-]ZZZZ или сокращённый)
+    description: File creation date (ISO 8601)
     example: "20260111045200 +0200"
     xml:
       attribute: true
