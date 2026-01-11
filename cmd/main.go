@@ -12,6 +12,7 @@ import (
 )
 
 //go:generate go tool oapi-codegen -config ../configs/openapi-reader.config.yaml ../api/reader-api.yaml
+//go:generate go tool goxmlstruct --package-name httpapi --output ../internal/transport/http/generated/epg.gen.go ../assets/epg_example.xml
 
 const (
 	DEFAULT_APPLICATION_PORT = 5000

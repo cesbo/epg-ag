@@ -2,7 +2,7 @@
 package: httpapi
 output: ../internal/transport/http/generated/httpreader.gen.go
 generate:
-  models: true
   chi-server: true
   strict-server: true
   embedded-spec: true
+  models: false

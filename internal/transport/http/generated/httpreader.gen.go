@@ -14,111 +14,11 @@ import (
 	"net/url"
 	"path"
 	"strings"
-	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/go-chi/chi/v5"
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
-
-// Tv The root element, tv.
-type Tv struct {
-	Channel *[]struct {
-		// DisplayName A user-friendly name for the channel - maybe even a channel number.
-		// List the most canonical / common ones first and the most obscure names last.
-		// The lang attribute follows RFC 1766.
-		DisplayName *[]string `json:"display_name,omitempty"`
-
-		// Icon An icon associated with the element that contains it.
-		Icon *struct {
-			// Height height of image
-			Height *int `json:"height,omitempty"`
-
-			// Src uri of image
-			Src string `json:"src"`
-
-			// Width width of image
-			Width *int `json:"width,omitempty"`
-		} `json:"icon,omitempty"`
-
-		// Id Unique channel identifier
-		Id string `json:"id"`
-	} `json:"channel,omitempty"`
-
-	// Date File creation date (ISO 8601)
-	Date *string `json:"date,omitempty"`
-
-	// GeneratorInfoName The name of the program, that generated the file. Preferrably, prog/version.
-	GeneratorInfoName *string `json:"generator-info-name,omitempty"`
-
-	// GeneratorInfoUrl A link to the program, that generated the file.
-	GeneratorInfoUrl *string `json:"generator-info-url,omitempty"`
-	Programme        *[]struct {
-		// Channel ID of the channel with this programme
-		Channel string `json:"channel"`
-
-		// Clumpidx TV listings sometimes have the problem of listing two or more
-		// programmes in the same timeslot, such as 'News; Weather'.  We call
-		// this a 'clump' of programmes, and the 'clumpidx' attribute
-		// differentiates between two programmes sharing the same timeslot and
-		// channel.  In this case News would have clumpidx="0/2" and Weather
-		// would have clumpidx="1/2".  If you don't have this problem, be
-		// thankful!
-		Clumpidx *string `json:"clumpidx,omitempty"`
-
-		// PdcStart Time of the broadcast start (specific to PDC)
-		PdcStart *time.Time `json:"pdc-start,omitempty"`
-
-		// Showview Time code of the broadcase start (specific for Gemstar's Showview)
-		Showview *string `json:"showview,omitempty"`
-
-		// Start Time of the broadcast start
-		Start time.Time `json:"start"`
-
-		// Stop Time of the broadcast finish
-		Stop *time.Time `json:"stop,omitempty"`
-
-		// Title Programme title, eg 'The Simpsons'
-		Title *[]struct {
-			// Lang Language of this specific localization
-			Lang  *string `json:"lang,omitempty"`
-			Value string  `json:"value"`
-		} `json:"title,omitempty"`
-
-		// Videoplus Time code of the broadcase start (specific for VideoPlus)
-		Videoplus *string `json:"videoplus,omitempty"`
-
-		// VpsStart Time of the broadcast start (specific to VPS)
-		VpsStart *time.Time `json:"vps-start,omitempty"`
-	} `json:"programme,omitempty"`
-
-	// SourceDataUrl URL where the actual data is grabbed from.
-	//
-	// This should link directly to the machine-readable data files if possible,
-	// but it's not rigorously defined what 'actual data' means.
-	//
-	// If you are parsing the data from human-readable pages, then it's more appropriate
-	// to link to them with the source-info stuff and omit this attribute.
-	SourceDataUrl *string `json:"source-data-url,omitempty"`
-
-	// SourceInfoName The link text for that URL.
-	//
-	// It should generally be the human-readable name of your listings supplier.
-	//
-	// Sometimes the link text might be printed without the link itself,
-	// in hardcopy listings for example.
-	SourceInfoName *string `json:"source-info-name,omitempty"`
-
-	// SourceInfoUrl A URL describing the data source in some human-readable form.
-	//
-	// So if you are getting your listings from SAT.1,
-	// you might set this to the URL of a page explaining how to
-	// subscribe to their feed.
-	//
-	// If you are getting them from a website, the URL might be the index
-	// of the site or at least of the TV listings section.
-	SourceInfoUrl *string `json:"source-info-url,omitempty"`
-}
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -449,35 +349,35 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
-	"0trb5SBEE9tfAwAA//8awif2QBMAAA==",
+	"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",
+	"El+P0Upjb4dBEk1k/xcAAP//hONorwgUAAA=",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file
