@@ -1,0 +1,15 @@
+type: object
+required:
+  - channel
+  - title
+  - subtitle
+  - desc
+properties:
+  channel:
+    type: string
+  title:
+    type: string
+  subtitle:
+    type: string
+  desc:
+    type: string

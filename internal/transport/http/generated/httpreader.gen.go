@@ -21,18 +21,33 @@ import (
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
 
+// EpgData Input TV data of the aggregator
+type EpgData struct {
+	Channels []struct {
+		// Id ID of the channel in the EPG
+		Id string `json:"id"`
+
+		// Name Human-readable name of the channel
+		Name string `json:"name"`
+	} `json:"channels"`
+	Items []struct {
+		Channel  string `json:"channel"`
+		Desc     string `json:"desc"`
+		Subtitle string `json:"subtitle"`
+		Title    string `json:"title"`
+	} `json:"items"`
+
+	// Name Deprecated
+	Name string `json:"name"`
+}
+
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	Message string `json:"message"`
 }
 
-// TvDataSet Input TV data of the aggregator
-type TvDataSet struct {
-	Items *[]map[string]interface{} `json:"items,omitempty"`
-}
-
 // PutJSONRequestBody defines body for Put for application/json ContentType.
-type PutJSONRequestBody = TvDataSet
+type PutJSONRequestBody = EpgData
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -448,17 +463,20 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
+	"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",
+	"AAA=",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

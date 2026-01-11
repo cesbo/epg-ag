@@ -1,8 +1,0 @@
-type: object
-description: Input TV data of the aggregator
-required:
-properties:
-  items:
-    type: array
-    items:
-      type: object

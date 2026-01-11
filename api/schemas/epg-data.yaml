@@ -1,0 +1,18 @@
+type: object
+description: Input TV data of the aggregator
+required:
+  - name
+  - items
+  - channels
+properties:
+  name:
+    type: string
+    description: Deprecated
+  items:
+    type: array
+    items:
+      $ref: ./epg-data-item.yaml
+  channels:
+    type: array
+    items:
+      $ref: ./epg-data-channel.yaml
