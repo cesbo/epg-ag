@@ -2,7 +2,7 @@ package database
 
 import (
 	"context"
-	httpapi "epg-aggregator/internal/transport/http/generated"
+	httpapi "epg-aggregator/internal/http/generated"
 	"time"
 )
 

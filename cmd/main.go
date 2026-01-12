@@ -2,22 +2,26 @@ package main
 
 import (
 	database_sqlite "epg-aggregator/internal/database/sqlite"
-	transport_http "epg-aggregator/internal/transport/http"
+	transport_http "epg-aggregator/internal/http"
 	"flag"
 	"log/slog"
 )
 
 //go:generate go tool oapi-codegen -config ../configs/openapi.config.yaml ../api/aggregator-api.yaml
-//go:generate go tool goxmlstruct --package-name httpapi --output ../internal/transport/http/generated/epg.gen.go ../assets/epg_example.xml
+//go:generate go tool oapi-codegen -config ../configs/openapi.domain.config.yaml ../api/aggregator-api.yaml
+//go:generate go tool goxmlstruct --package-name httpapi --output ../internal/http/generated/epg.gen.go ../assets/epg_example.xml
 
 const (
+	SUMMARY_APPLICATION_PORT = "Port that is used to serve application"
 	DEFAULT_APPLICATION_PORT = 5000
+
+	SUMMARY_EXPIRATION_HOURS = "Number of hours to store the parts of EPG data"
 	DEFAULT_EXPIRATION_HOURS = 12
 )
 
 func main() {
-	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, "Port that is used to serve application")
-	_ = flag.Int("expire", DEFAULT_EXPIRATION_HOURS, "Number of hours to store the parts of EPG data")
+	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, SUMMARY_APPLICATION_PORT)
+	_ = flag.Int("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
 
 	flag.Parse()
 
