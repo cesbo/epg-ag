@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
-package: httpapi
-output: ../internal/http/generated/api.gen.go
+package: transport_http
+output: ../internal/http/api.gen.go
 generate:
   chi-server: true
   strict-server: true
