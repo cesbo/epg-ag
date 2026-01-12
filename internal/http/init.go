@@ -14,19 +14,25 @@ const (
 	HEADER_READ_TIMEOUT = 3 * time.Second
 )
 
+type EpgAggregatorServer struct{}
+
+// Проверяем, что реализация (EpgAggregatorServer) соответствует интерфейсу (ServerInterface).
+var _ ServerInterface = (*EpgAggregatorServer)(nil)
+
+func newRouter() ServerInterface {
+	return &EpgAggregatorServer{}
+}
+
 func StartHttpServer(portArg int) error {
 	port := fmt.Sprintf(":%d", portArg)
 
-	r := chi.NewRouter()
+	r := chi.NewMux()
 	r.Use(
 		middleware.Logger,
 	)
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("welcome"))
-	})
-
-	http.HandleFunc("/", r.ServeHTTP)
+	h := HandlerFromMux(newRouter(), r)
 	server := &http.Server{
+		Handler:           h,
 		Addr:              port,
 		ReadHeaderTimeout: HEADER_READ_TIMEOUT,
 	}
