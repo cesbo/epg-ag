@@ -14,7 +14,7 @@ const (
 var (
 	ErrDatabaseNotInitialized = errors.New("the database connection is not initialized yet")
 
-	//go:embed migrations/*.sql
+	//go:embed migrations/*
 	migrationFiles embed.FS
 )
 
