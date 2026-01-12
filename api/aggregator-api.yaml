@@ -24,7 +24,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EpgData'
+              $ref: '#/components/schemas/EpgEvent'
       responses:
         '201':
           description: Data is successfully added  
@@ -56,7 +56,7 @@ paths:
 
 components:
   schemas:
-    EpgData:
+    EpgEvent:
       type: object
       description: Input TV data of the aggregator
       required:
@@ -64,19 +64,16 @@ components:
         - items
         - channels
       properties:
-        name:
-          type: string
-          description: Deprecated
         items:
           type: array
           items:
-            $ref: '#/components/schemas/EpgDataItem'
+            $ref: '#/components/schemas/EpgEventItem'
         channels:
           type: array
           items:
-            $ref: '#/components/schemas/EpgDataChannel'
+            $ref: '#/components/schemas/EpgEventChannel'
 
-    EpgDataItem:
+    EpgEventItem:
       type: object
       required:
         - channel
@@ -93,7 +90,7 @@ components:
         desc:
           type: string
 
-    EpgDataChannel:
+    EpgEventChannel:
       type: object
       required:
         - id

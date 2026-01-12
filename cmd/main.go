@@ -9,7 +9,7 @@ import (
 
 //go:generate go tool oapi-codegen -config ../configs/openapi.config.yaml ../api/aggregator-api.yaml
 //go:generate go tool oapi-codegen -config ../configs/openapi.domain.config.yaml ../api/aggregator-api.yaml
-//go:generate go tool goxmlstruct --package-name httpapi --output ../internal/http/generated/epg.gen.go ../assets/epg_example.xml
+//go:generate go tool goxmlstruct --package-name domain --output ../internal/domain/epg.gen.go ../assets/epg_example.xml
 
 const (
 	SUMMARY_APPLICATION_PORT = "Port that is used to serve application"
