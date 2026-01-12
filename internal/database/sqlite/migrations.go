@@ -8,7 +8,8 @@ import (
 )
 
 const (
-	migrationTableName = "epg_aggregator_migrations"
+	migrationTableName  = "epg_aggregator_migrations"
+	migrationsSubfolder = "migrations"
 )
 
 var (
@@ -29,5 +30,5 @@ func RunMigrations() error {
 	}
 	goose.SetTableName(migrationTableName)
 
-	return goose.Up(db, ".")
+	return goose.Up(db, migrationsSubfolder)
 }

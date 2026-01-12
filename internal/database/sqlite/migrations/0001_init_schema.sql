@@ -6,7 +6,7 @@ CREATE TABLE channels (
 
 CREATE TABLE events (
     event_id INTEGER PRIMARY KEY AUTOINCREMENT,
-    channel_id TEXT REFERENCES channels(channel_id) ON DELETE CASCADE ON UPDATE CASCADE
+    channel_id TEXT REFERENCES channels(channel_id) ON DELETE CASCADE ON UPDATE CASCADE,
     start_at DATETIME NOT NULL,
     stops_at DATETIME NOT NULL,
     content BLOB NOT NULL

@@ -15,15 +15,12 @@ var (
 	db *sql.DB
 )
 
-func InitDatabase() {
+func InitDatabase() error {
+	var err error
 	sync.OnceFunc(func() {
-		var err error
 		db, err = sql.Open("sqlite", connectionString)
-
-		if err != nil {
-			panic(err)
-		}
 	})()
+	return err
 }
 
 func CloseDatabase() error {

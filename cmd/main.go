@@ -1,14 +1,10 @@
 package main
 
 import (
+	database_sqlite "epg-aggregator/internal/database/sqlite"
+	transport_http "epg-aggregator/internal/transport/http"
 	"flag"
-	"fmt"
 	"log/slog"
-	"net/http"
-	"time"
-
-	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/chi/v5/middleware"
 )
 
 //go:generate go tool oapi-codegen -config ../configs/openapi.config.yaml ../api/aggregator-api.yaml
@@ -16,7 +12,6 @@ import (
 
 const (
 	DEFAULT_APPLICATION_PORT = 5000
-	HEADER_READ_TIMEOUT      = 3 * time.Second
 	DEFAULT_EXPIRATION_HOURS = 12
 )
 
@@ -26,22 +21,17 @@ func main() {
 
 	flag.Parse()
 
-	port := fmt.Sprintf(":%d", *portArg)
-
-	r := chi.NewRouter()
-	r.Use(middleware.Logger)
-	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("welcome"))
-	})
-
-	http.HandleFunc("/", r.ServeHTTP)
-	server := &http.Server{
-		Addr:              port,
-		ReadHeaderTimeout: HEADER_READ_TIMEOUT,
+	if err := database_sqlite.InitDatabase(); err != nil {
+		slog.Error("failed to initialize the database connection", "error", err)
+		panic(err)
 	}
 
-	slog.Info("EPG aggregator is listening on port " + port)
-	if err := server.ListenAndServe(); err != nil {
+	if err := database_sqlite.RunMigrations(); err != nil {
+		slog.Error("failed to run the database migrations", "error", err)
+		panic(err)
+	}
+
+	if err := transport_http.StartHttpServer(*portArg); err != nil {
 		slog.Error("could not start server", "error", err)
 		panic(err)
 	}
