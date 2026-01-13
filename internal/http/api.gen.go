@@ -21,10 +21,10 @@ import (
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
 
-// EpgEvent Input TV data of the aggregator
+// EpgEvent Update event
 type EpgEvent struct {
-	Channels []EpgEventChannel `json:"channels"`
-	Items    []EpgEventItem    `json:"items"`
+	Channels *[]EpgEventChannel `json:"channels,omitempty"`
+	Items    *[]EpgEventItem    `json:"items,omitempty"`
 }
 
 // EpgEventChannel defines model for EpgEventChannel.
@@ -38,10 +38,11 @@ type EpgEventChannel struct {
 
 // EpgEventItem defines model for EpgEventItem.
 type EpgEventItem struct {
-	Channel  string `json:"channel"`
-	Desc     string `json:"desc"`
-	Subtitle string `json:"subtitle"`
-	Title    string `json:"title"`
+	Channel              string                 `json:"channel"`
+	EventId              *int                   `json:"event_id,omitempty"`
+	StartUt              *int                   `json:"start_ut,omitempty"`
+	StopUt               *int                   `json:"stop_ut,omitempty"`
+	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
 // ErrorResponse defines model for ErrorResponse.
@@ -51,6 +52,117 @@ type ErrorResponse struct {
 
 // PutJSONRequestBody defines body for Put for application/json ContentType.
 type PutJSONRequestBody = EpgEvent
+
+// Getter for additional properties for EpgEventItem. Returns the specified
+// element and whether it was found
+func (a EpgEventItem) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for EpgEventItem
+func (a *EpgEventItem) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for EpgEventItem to handle AdditionalProperties
+func (a *EpgEventItem) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["channel"]; found {
+		err = json.Unmarshal(raw, &a.Channel)
+		if err != nil {
+			return fmt.Errorf("error reading 'channel': %w", err)
+		}
+		delete(object, "channel")
+	}
+
+	if raw, found := object["event_id"]; found {
+		err = json.Unmarshal(raw, &a.EventId)
+		if err != nil {
+			return fmt.Errorf("error reading 'event_id': %w", err)
+		}
+		delete(object, "event_id")
+	}
+
+	if raw, found := object["start_ut"]; found {
+		err = json.Unmarshal(raw, &a.StartUt)
+		if err != nil {
+			return fmt.Errorf("error reading 'start_ut': %w", err)
+		}
+		delete(object, "start_ut")
+	}
+
+	if raw, found := object["stop_ut"]; found {
+		err = json.Unmarshal(raw, &a.StopUt)
+		if err != nil {
+			return fmt.Errorf("error reading 'stop_ut': %w", err)
+		}
+		delete(object, "stop_ut")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for EpgEventItem to handle AdditionalProperties
+func (a EpgEventItem) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["channel"], err = json.Marshal(a.Channel)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'channel': %w", err)
+	}
+
+	if a.EventId != nil {
+		object["event_id"], err = json.Marshal(a.EventId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'event_id': %w", err)
+		}
+	}
+
+	if a.StartUt != nil {
+		object["start_ut"], err = json.Marshal(a.StartUt)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'start_ut': %w", err)
+		}
+	}
+
+	if a.StopUt != nil {
+		object["stop_ut"], err = json.Marshal(a.StopUt)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'stop_ut': %w", err)
+		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
@@ -310,6 +422,15 @@ func (response Put400JSONResponse) VisitPutResponse(w http.ResponseWriter) error
 	return json.NewEncoder(w).Encode(response)
 }
 
+type Put500JSONResponse ErrorResponse
+
+func (response Put500JSONResponse) VisitPutResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+
+	return json.NewEncoder(w).Encode(response)
+}
+
 type GetEpgXmlRequestObject struct {
 }
 
@@ -466,19 +587,20 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
+	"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",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file
