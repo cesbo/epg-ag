@@ -36,7 +36,7 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := processing.SaveEvent(eventData, completeInputJSON); err != nil {
+	if err := processing.ProcessEvent(r.Context(), eventData, completeInputJSON); err != nil {
 		slog.Error("failed to process EPG event", "error", err)
 		Put500JSONResponse{
 			Message: "failed to process EPG event",

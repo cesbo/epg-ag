@@ -8,27 +8,12 @@ import (
 	"fmt"
 )
 
-// EpgEvent Update event
+// EpgEvent defines model for EpgEvent.
 type EpgEvent struct {
-	Channels *[]EpgEventChannel `json:"channels,omitempty"`
-	Items    *[]EpgEventItem    `json:"items,omitempty"`
-}
-
-// EpgEventChannel defines model for EpgEventChannel.
-type EpgEventChannel struct {
-	// Id ID of the channel in the EPG
-	Id string `json:"id"`
-
-	// Name Human-readable name of the channel
-	Name string `json:"name"`
-}
-
-// EpgEventItem defines model for EpgEventItem.
-type EpgEventItem struct {
 	Channel              string                 `json:"channel"`
-	EventId              *int                   `json:"event_id,omitempty"`
-	StartUt              *int                   `json:"start_ut,omitempty"`
-	StopUt               *int                   `json:"stop_ut,omitempty"`
+	EventId              int                    `json:"event_id"`
+	StartUt              int64                  `json:"start_ut"`
+	StopUt               int64                  `json:"stop_ut"`
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
@@ -40,25 +25,25 @@ type ErrorResponse struct {
 // PutJSONRequestBody defines body for Put for application/json ContentType.
 type PutJSONRequestBody = EpgEvent
 
-// Getter for additional properties for EpgEventItem. Returns the specified
+// Getter for additional properties for EpgEvent. Returns the specified
 // element and whether it was found
-func (a EpgEventItem) Get(fieldName string) (value interface{}, found bool) {
+func (a EpgEvent) Get(fieldName string) (value interface{}, found bool) {
 	if a.AdditionalProperties != nil {
 		value, found = a.AdditionalProperties[fieldName]
 	}
 	return
 }
 
-// Setter for additional properties for EpgEventItem
-func (a *EpgEventItem) Set(fieldName string, value interface{}) {
+// Setter for additional properties for EpgEvent
+func (a *EpgEvent) Set(fieldName string, value interface{}) {
 	if a.AdditionalProperties == nil {
 		a.AdditionalProperties = make(map[string]interface{})
 	}
 	a.AdditionalProperties[fieldName] = value
 }
 
-// Override default JSON handling for EpgEventItem to handle AdditionalProperties
-func (a *EpgEventItem) UnmarshalJSON(b []byte) error {
+// Override default JSON handling for EpgEvent to handle AdditionalProperties
+func (a *EpgEvent) UnmarshalJSON(b []byte) error {
 	object := make(map[string]json.RawMessage)
 	err := json.Unmarshal(b, &object)
 	if err != nil {
@@ -111,8 +96,8 @@ func (a *EpgEventItem) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// Override default JSON handling for EpgEventItem to handle AdditionalProperties
-func (a EpgEventItem) MarshalJSON() ([]byte, error) {
+// Override default JSON handling for EpgEvent to handle AdditionalProperties
+func (a EpgEvent) MarshalJSON() ([]byte, error) {
 	var err error
 	object := make(map[string]json.RawMessage)
 
@@ -121,25 +106,19 @@ func (a EpgEventItem) MarshalJSON() ([]byte, error) {
 		return nil, fmt.Errorf("error marshaling 'channel': %w", err)
 	}
 
-	if a.EventId != nil {
-		object["event_id"], err = json.Marshal(a.EventId)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'event_id': %w", err)
-		}
+	object["event_id"], err = json.Marshal(a.EventId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'event_id': %w", err)
 	}
 
-	if a.StartUt != nil {
-		object["start_ut"], err = json.Marshal(a.StartUt)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'start_ut': %w", err)
-		}
+	object["start_ut"], err = json.Marshal(a.StartUt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'start_ut': %w", err)
 	}
 
-	if a.StopUt != nil {
-		object["stop_ut"], err = json.Marshal(a.StopUt)
-		if err != nil {
-			return nil, fmt.Errorf("error marshaling 'stop_ut': %w", err)
-		}
+	object["stop_ut"], err = json.Marshal(a.StopUt)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'stop_ut': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
