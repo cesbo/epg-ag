@@ -3,3 +3,5 @@ package: domain
 output: ../internal/domain/types.gen.go
 generate:
   models: true
+output-options:
+  skip-prune: true

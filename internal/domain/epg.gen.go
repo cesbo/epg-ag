@@ -3,153 +3,186 @@
 package domain
 
 type Tv struct {
-	Channel []struct {
-		ID          string `xml:"id,attr"`
-		DisplayName []struct {
-			Lang     *string `xml:"lang,attr"`
-			CharData string  `xml:",chardata"`
-		} `xml:"display-name"`
-		Icon *struct {
-			Height int    `xml:"height,attr"`
-			Src    string `xml:"src,attr"`
-			Width  int    `xml:"width,attr"`
-		} `xml:"icon"`
-		Url []struct {
-			System   string `xml:"system,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"url"`
-	} `xml:"channel"`
-	Programme []struct {
-		Channel   string  `xml:"channel,attr"`
-		Clumpidx  *string `xml:"clumpidx,attr"`
-		PdcStart  *string `xml:"pdc-start,attr"`
-		Showview  *int    `xml:"showview,attr"`
-		Start     string  `xml:"start,attr"`
-		Stop      *string `xml:"stop,attr"`
-		Videoplus *int    `xml:"videoplus,attr"`
-		VpsStart  *string `xml:"vps-start,attr"`
-		Audio     *struct {
-			Present string `xml:"present"`
-			Stereo  string `xml:"stereo"`
-		} `xml:"audio"`
-		Category []struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"category"`
-		Country *string `xml:"country"`
-		Credits *struct {
-			Actor []struct {
-				Guest    string `xml:"guest,attr"`
-				Role     string `xml:"role,attr"`
-				CharData string `xml:",chardata"`
-				Image    struct {
-					Type     string `xml:"type,attr"`
-					CharData string `xml:",chardata"`
-				} `xml:"image"`
-				Url struct {
-					System   string `xml:"system,attr"`
-					CharData string `xml:",chardata"`
-				} `xml:"url"`
-			} `xml:"actor"`
-			Adapter     string   `xml:"adapter"`
-			Commentator string   `xml:"commentator"`
-			Composer    string   `xml:"composer"`
-			Director    string   `xml:"director"`
-			Editor      string   `xml:"editor"`
-			Guest       []string `xml:"guest"`
-			Presenter   string   `xml:"presenter"`
-			Producer    string   `xml:"producer"`
-			Writer      string   `xml:"writer"`
-		} `xml:"credits"`
-		Date *int `xml:"date"`
-		Desc []struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"desc"`
-		EpisodeNum []struct {
-			System   string `xml:"system,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"episode-num"`
-		Icon *struct {
-			Height int    `xml:"height,attr"`
-			Src    string `xml:"src,attr"`
-			Width  int    `xml:"width,attr"`
-		} `xml:"icon"`
-		Image []struct {
-			Orient   string `xml:"orient,attr"`
-			Size     int    `xml:"size,attr"`
-			System   string `xml:"system,attr"`
-			Type     string `xml:"type,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"image"`
-		Keyword []struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"keyword"`
-		Language   *string `xml:"language"`
-		LastChance *struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"last-chance"`
-		Length *struct {
-			Units    string `xml:"units,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"length"`
-		New          *struct{} `xml:"new"`
-		OrigLanguage *struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"orig-language"`
-		Premiere        *string `xml:"premiere"`
-		PreviouslyShown *struct {
-			Channel string `xml:"channel,attr"`
-			Start   string `xml:"start,attr"`
-		} `xml:"previously-shown"`
-		Rating []struct {
-			System string `xml:"system,attr"`
-			Icon   struct {
-				Src string `xml:"src,attr"`
-			} `xml:"icon"`
-			Value string `xml:"value"`
-		} `xml:"rating"`
-		Review []struct {
-			Lang     string `xml:"lang,attr"`
-			Reviewer string `xml:"reviewer,attr"`
-			Source   string `xml:"source,attr"`
-			Type     string `xml:"type,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"review"`
-		StarRating []struct {
-			System string `xml:"system,attr"`
-			Icon   *struct {
-				Src string `xml:"src,attr"`
-			} `xml:"icon"`
-			Value string `xml:"value"`
-		} `xml:"star-rating"`
-		SubTitle *struct {
-			Lang     string `xml:"lang,attr"`
-			CharData string `xml:",chardata"`
-		} `xml:"sub-title"`
-		Subtitles []struct {
-			Type     string `xml:"type,attr"`
-			Language struct {
-				Lang     string `xml:"lang,attr"`
-				CharData string `xml:",chardata"`
-			} `xml:"language"`
-		} `xml:"subtitles"`
-		Title struct {
-			Lang     *string `xml:"lang,attr"`
-			CharData string  `xml:",chardata"`
-		} `xml:"title"`
-		Url []struct {
-			System   *string `xml:"system,attr"`
-			CharData string  `xml:",chardata"`
-		} `xml:"url"`
-		Video *struct {
-			Aspect  string `xml:"aspect"`
-			Colour  string `xml:"colour"`
-			Present string `xml:"present"`
-			Quality string `xml:"quality"`
-		} `xml:"video"`
-	} `xml:"programme"`
+	Channel   []Channel   `xml:"channel"`
+	Programme []Programme `xml:"programme"`
+}
+
+type Channel struct {
+	ID          string        `xml:"id,attr"`
+	DisplayName []DisplayName `xml:"display-name"`
+	Icon        *Icon         `xml:"icon"`
+	Url         []Url         `xml:"url"`
+}
+
+type DisplayName struct {
+	Lang     *string `xml:"lang,attr"`
+	CharData string  `xml:",chardata"`
+}
+
+type Icon struct {
+	Height *int   `xml:"height,attr"`
+	Src    string `xml:"src,attr"`
+	Width  *int   `xml:"width,attr"`
+}
+
+type Url struct {
+	System   *string `xml:"system,attr"`
+	CharData string  `xml:",chardata"`
+}
+
+type Programme struct {
+	Channel         string           `xml:"channel,attr"`
+	Clumpidx        *string          `xml:"clumpidx,attr"`
+	PdcStart        *string          `xml:"pdc-start,attr"`
+	Showview        *int             `xml:"showview,attr"`
+	Start           string           `xml:"start,attr"`
+	Stop            *string          `xml:"stop,attr"`
+	Videoplus       *int             `xml:"videoplus,attr"`
+	VpsStart        *string          `xml:"vps-start,attr"`
+	Title           Title            `xml:"title"`
+	SubTitle        *SubTitle        `xml:"sub-title"`
+	Desc            []Desc           `xml:"desc"`
+	Credits         *Credits         `xml:"credits"`
+	Date            *int             `xml:"date"`
+	Category        []Category       `xml:"category"`
+	Keyword         []Keyword        `xml:"keyword"`
+	Language        *Language        `xml:"language"`
+	OrigLanguage    *OrigLanguage    `xml:"orig-language"`
+	Length          *Length          `xml:"length"`
+	Icon            *Icon            `xml:"icon"`
+	Url             []Url            `xml:"url"`
+	Country         *string          `xml:"country"`
+	EpisodeNum      []EpisodeNum     `xml:"episode-num"`
+	Video           *Video           `xml:"video"`
+	Audio           *Audio           `xml:"audio"`
+	PreviouslyShown *PreviouslyShown `xml:"previously-shown"`
+	Premiere        *string          `xml:"premiere"`
+	LastChance      *LastChance      `xml:"last-chance"`
+	New             *struct{}        `xml:"new"`
+	Subtitles       []Subtitles      `xml:"subtitles"`
+	Rating          []Rating         `xml:"rating"`
+	StarRating      []StarRating     `xml:"star-rating"`
+	Review          []Review         `xml:"review"`
+	Image           []Image          `xml:"image"`
+}
+
+type Title struct {
+	Lang     *string `xml:"lang,attr"`
+	CharData string  `xml:",chardata"`
+}
+
+type SubTitle struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Desc struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Credits struct {
+	Director    string   `xml:"director"`
+	Actor       []Actor  `xml:"actor"`
+	Writer      string   `xml:"writer"`
+	Adapter     string   `xml:"adapter"`
+	Producer    string   `xml:"producer"`
+	Composer    string   `xml:"composer"`
+	Editor      string   `xml:"editor"`
+	Presenter   string   `xml:"presenter"`
+	Commentator string   `xml:"commentator"`
+	Guest       []string `xml:"guest"`
+}
+
+type Actor struct {
+	Guest    string `xml:"guest,attr"`
+	Role     string `xml:"role,attr"`
+	CharData string `xml:",chardata"`
+	Image    Image  `xml:"image"`
+	Url      Url    `xml:"url"`
+}
+
+type Image struct {
+	Orient   string `xml:"orient,attr"`
+	Size     int    `xml:"size,attr"`
+	System   string `xml:"system,attr"`
+	Type     string `xml:"type,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Category struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Keyword struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Language struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type OrigLanguage struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Length struct {
+	Units    string `xml:"units,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type EpisodeNum struct {
+	System   string `xml:"system,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Video struct {
+	Present string `xml:"present"`
+	Colour  string `xml:"colour"`
+	Aspect  string `xml:"aspect"`
+	Quality string `xml:"quality"`
+}
+
+type Audio struct {
+	Present string `xml:"present"`
+	Stereo  string `xml:"stereo"`
+}
+
+type PreviouslyShown struct {
+	Channel string `xml:"channel,attr"`
+	Start   string `xml:"start,attr"`
+}
+
+type LastChance struct {
+	Lang     string `xml:"lang,attr"`
+	CharData string `xml:",chardata"`
+}
+
+type Subtitles struct {
+	Type     string   `xml:"type,attr"`
+	Language Language `xml:"language"`
+}
+
+type Rating struct {
+	System string `xml:"system,attr"`
+	Value  string `xml:"value"`
+	Icon   Icon   `xml:"icon"`
+}
+
+type StarRating struct {
+	System string `xml:"system,attr"`
+	Value  string `xml:"value"`
+	Icon   *Icon  `xml:"icon"`
+}
+
+type Review struct {
+	Lang     string `xml:"lang,attr"`
+	Reviewer string `xml:"reviewer,attr"`
+	Source   string `xml:"source,attr"`
+	Type     string `xml:"type,attr"`
+	CharData string `xml:",chardata"`
 }

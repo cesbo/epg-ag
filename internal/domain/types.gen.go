@@ -8,6 +8,12 @@ import (
 	"fmt"
 )
 
+// EpgData A new data bundle with EPG updates
+type EpgData struct {
+	Channels *[]EpgEventChannel `json:"channels,omitempty"`
+	Items    *[]EpgEvent        `json:"items,omitempty"`
+}
+
 // EpgEvent defines model for EpgEvent.
 type EpgEvent struct {
 	Channel              string                 `json:"channel"`
@@ -17,13 +23,22 @@ type EpgEvent struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
+// EpgEventChannel defines model for EpgEventChannel.
+type EpgEventChannel struct {
+	// Id ID of the channel in the EPG
+	Id string `json:"id"`
+
+	// Name Human-readable name of the channel
+	Name string `json:"name"`
+}
+
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	Message string `json:"message"`
 }
 
 // PutJSONRequestBody defines body for Put for application/json ContentType.
-type PutJSONRequestBody = EpgEvent
+type PutJSONRequestBody = EpgData
 
 // Getter for additional properties for EpgEvent. Returns the specified
 // element and whether it was found

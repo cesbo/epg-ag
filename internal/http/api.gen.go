@@ -21,6 +21,12 @@ import (
 	strictnethttp "github.com/oapi-codegen/runtime/strictmiddleware/nethttp"
 )
 
+// EpgData A new data bundle with EPG updates
+type EpgData struct {
+	Channels *[]EpgEventChannel `json:"channels,omitempty"`
+	Items    *[]EpgEvent        `json:"items,omitempty"`
+}
+
 // EpgEvent defines model for EpgEvent.
 type EpgEvent struct {
 	Channel              string                 `json:"channel"`
@@ -30,13 +36,22 @@ type EpgEvent struct {
 	AdditionalProperties map[string]interface{} `json:"-"`
 }
 
+// EpgEventChannel defines model for EpgEventChannel.
+type EpgEventChannel struct {
+	// Id ID of the channel in the EPG
+	Id string `json:"id"`
+
+	// Name Human-readable name of the channel
+	Name string `json:"name"`
+}
+
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	Message string `json:"message"`
 }
 
 // PutJSONRequestBody defines body for Put for application/json ContentType.
-type PutJSONRequestBody = EpgEvent
+type PutJSONRequestBody = EpgData
 
 // Getter for additional properties for EpgEvent. Returns the specified
 // element and whether it was found
@@ -566,19 +581,20 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/7xUXWsbOxD9K0L3Pi5e5+Peh31zazcEEjBJKIFSgiLN7ird1SjSrD8I/u9ltP6OSftQ",
-	"+mLk1WjmnDNn5k1qbD06cBRl8SajrqFV6Tjx1WQGjvisjLFk0almGtBDIAtRFhQ6yKTf+/Imda2cg4aP",
-	"tPQgCxkpWFfJVSaB0z1Zs3dpHUEFgW8jqUBPXapXYmgV9ff/X8rsZDj6341eZTLAa2cDGFl822LcQ7RX",
-	"fpf6+zYTPr+AJi47CQHDHUSPLgIXP6TfQoyqghP0jzBsAt/X4EjrSuQcBqIO1rP0spCj6XUmqFYkbBSx",
-	"VgGMmFuqhUYXuxZCFFgKJQLEriHrKjGZXrEclhquMJleCVVVASpFGMRoei0zOYMQ+/Rng+FgyBzRg1Pe",
-	"ykJepE+Z9IrqxC/nnwqS7MxbMbRrIwt5BSxdWCuTgi+G5+9J3IGxATQJQkE1CINz16AyApzxaB1nqUEZ",
-	"CCnHDWrVv9yYk0+wUK1PnHLw1WDRNruubwVPSsaubVVYykLeKutEC1SjyURYo4gbGKzNBgpr4LsTHKdd",
-	"z/G1g0if0CyT49HRZky8b2yPN3+Jx6D/DVDKQv6T70YuX89bvh22BPqo7cIoUuK5c6YB7vDav1HuW4qH",
-	"cXXUgPPh2fsGjDkZG6jTGmIsu6ZZCmUMJN6Xw+GfI3UwKyeY3SP3g41qo5gHdFXvZ26Idb6jxJxh/fc3",
-	"YY12M1KrGYhS2QYMOwUWoDsCEbEFoXSKP3TZyJgE/+Fr37W1vTZjBybNJL/ZOveDiZr46jF5+6itH4mx",
-	"TrnT4pDc4+3NGttA3AMkdFiWVlvViPHDWJQY+sEEUraJAl362y/ZQtREPhZ5Prc/LMOn2QBDlVtnYDHw",
-	"tc9TgS8peiBPbrdDQPtbCYwoA7ai5f3lGxa6Cxri4U74jM6B/mgr6AYj/HoljDe752SLVqufAQAA///5",
-	"A64sHgcAAA==",
+	"H4sIAAAAAAAC/7xW227jNhD9FYLto2t5L+2D3tLYTQPsAsbuoligKBYTcSRxK3G4w2EcI/C/F6R8t+q0",
+	"QNGXgJKGZ86Zy4mfdUW9J4dOgi6fdaha7CEfF76Zg0A6GgwVWy+WnC71jXK4UgYE1EN0pkO1stKqxfJO",
+	"RW9AMOiJ9kweWSxmrKoF57DLZyvY58P3jLUu9XfFgUKxzV8sfLN4RCe3w0W9mWhZe9SlBmZYp+c9zr8C",
+	"vEQ6vKCHr1jliH10+azBGJuUQ7c80iQc8W9UpuMWMQhb1yRETHBfrDn6aJ1gg5y+BgGWLzHnq4l7kOH7",
+	"T2/1ZDSc/D+N3kw047doGY0uf99zPGJ0lP4A/ceVqtwedJ4WYJB3Oi33c0W1khbVNrWyLj8ulncHuodC",
+	"OejxEuXX2IP7gREMPHSoUtAZ7CXWmfKsNKOPamMm/oDBkwt4qazHEKDBkdaeZdkFXuZIkdbVNLJQy/uJ",
+	"khZE2aBCC4xmWKmKXIg9ckhaQTGG2Il1za52VrqUIW0eNA1jA0Ksbpb3eqIfkcMA/2o6m86SRvLowFtd",
+	"6jf51UR7kDbrK9KfBvNIJd2QqN0bXeo7TGPB28rk4Dez15ciPqCxjJUoodwWQyvXERiFzniyLqG0CAY5",
+	"Y7yjCoabO9NJJ3yC3mdNBfpm+tSPtTVXMsS+B17rUr8H61SP0pKZKN6yCDsaqTY7KqkGPo5oXMZB47eI",
+	"QX4ms87bTE52FuB9Zwe+xddwTvoF28kmmjmf2+ixhVKt9iZ5PFHJZzZn9X89e3VZ/5Qmz0+sKgyhjl23",
+	"VmAMZtlvZ7P/TtPJqowo+0ipHWlObVArJtcM45z6YZ2PkpUnWj/+n7RuDivSwiOqGmyHJg0KPmEVBVWg",
+	"HhVUOf50yG6MyfQ//TZ0bTtdu61Dk1cy3dkP7pWFWvjmcx7ts7ZeK8YW8lCLU3Gf37/bcpuqj4iZHdW1",
+	"rSx0av5prmriYS9RwHZB0eDCw/+PUrUiPpRFsbJ/2kRfHqfETWGdwaepb32RE/ySo6d61NxOCR2bEhpV",
+	"M/WqT/blu1ToyFX+nXBkCbfkHFbXTKHqKODLjjDfWc9oizabvwIAAP//+CWo6vUIAAA=",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

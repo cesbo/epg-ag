@@ -48,5 +48,4 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *EpgAggregatorServer) GetEpgXml(w http.ResponseWriter, r *http.Request) {
-
 }
