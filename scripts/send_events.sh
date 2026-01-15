@@ -1,0 +1,1 @@
+go run cmd/event_sender/main.go

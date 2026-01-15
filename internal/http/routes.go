@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"epg-aggregator/internal/domain"
 	"epg-aggregator/internal/processing"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -27,8 +28,10 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	eventData := domain.EpgEvent{}
-	if err := json.NewDecoder(r.Body).Decode(&eventData); err != nil {
+	slog.Info(fmt.Sprintf("Got the json:\n%s", completeInputJSON))
+
+	eventData := domain.EpgData{}
+	if err := json.Unmarshal(completeInputJSON, &eventData); err != nil {
 		slog.Error("Failed to decode request: " + err.Error())
 		Put400JSONResponse{
 			Message: "Failed to decode request",

@@ -20,8 +20,8 @@ type completeEventDataSet struct {
 func PullCompleteEpg(ctx context.Context) (string, error) {
 	var events []domain.EpgEvent
 	if err := database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
-		repository := database_sqlite.NewEpgDataRepository(ctx, tx)
-
+		_ = database_sqlite.NewEpgDataRepository(ctx, tx)
+		return nil
 	}); err != nil {
 		return "", err
 	}
@@ -35,6 +35,7 @@ func aggregateEvents(allEvents []domain.EpgEvent) completeEventDataSet {
 	var result completeEventDataSet
 	// Aggregate channels
 	// Aggregate events
+	return result
 }
 
 func dataSetToXmlTV(dataset completeEventDataSet) string {
