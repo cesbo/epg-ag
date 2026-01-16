@@ -12,6 +12,15 @@ type SqliteChannelRepository struct {
 	tx  *sql.Tx
 }
 
+const (
+	QUERY_SAVE_CHANNEL = `
+		INSERT INTO channels
+			(channel_id, channel_name)
+		VALUES
+			(?, ?);
+	`
+)
+
 func NewChannelRepository(ctx context.Context, tx *sql.Tx) database.EpgChannelRepository {
 	return &SqliteChannelRepository{
 		ctx,
@@ -20,5 +29,11 @@ func NewChannelRepository(ctx context.Context, tx *sql.Tx) database.EpgChannelRe
 }
 
 func (r *SqliteChannelRepository) Save(channel domain.EpgEventChannel) error {
-	return nil
+	_, err := r.tx.ExecContext(
+		r.ctx,
+		QUERY_SAVE_EVENT,
+		channel.Id,
+		channel.Name,
+	)
+	return err
 }

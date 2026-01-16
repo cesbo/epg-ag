@@ -15,8 +15,10 @@ type SqliteEpgDataRepository struct {
 
 const (
 	QUERY_SAVE_EVENT = `
-		INSERT INTO events (channel_id, start_at, stops_at, contents)
-		VALUES (?, ?, ?, ?);
+		INSERT INTO events
+			(channel_id, start_at, stops_at, contents)
+		VALUES
+			(?, ?, ?, ?);
 	`
 )
 
