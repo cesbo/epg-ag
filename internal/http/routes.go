@@ -1,7 +1,9 @@
 package transport_http
 
 import (
+	"database/sql"
 	"encoding/json"
+	database_sqlite "epg-aggregator/internal/database/sqlite"
 	"epg-aggregator/internal/domain"
 	"epg-aggregator/internal/processing"
 	"fmt"
@@ -28,7 +30,7 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	slog.Info(fmt.Sprintf("Got the json:\n%s", completeInputJSON))
+	slog.Debug(fmt.Sprintf("Got the json:\n%s", completeInputJSON))
 
 	eventData := domain.EpgData{}
 	if err := json.Unmarshal(completeInputJSON, &eventData); err != nil {
@@ -39,7 +41,14 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := processing.ProcessEvent(r.Context(), eventData, completeInputJSON); err != nil {
+	ctx := r.Context()
+	action := func() error {
+		return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
+			return processing.ProcessEvent(ctx, tx, eventData, completeInputJSON)
+		})
+	}
+
+	if err := action(); err != nil {
 		slog.Error("failed to process EPG event", "error", err)
 		Put500JSONResponse{
 			Message: "failed to process EPG event",

@@ -7,10 +7,28 @@ import (
 	"epg-aggregator/internal/domain"
 )
 
-func ProcessEvent(ctx context.Context, event domain.EpgData, rawInput []byte) error {
+func ProcessEvent(ctx context.Context, tx *sql.Tx, event domain.EpgData, rawInput []byte) error {
 	return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
-		_ = database_sqlite.NewEpgDataRepository(ctx, tx)
-		// return repository.Save(event, rawInput)
+		// Save all channels
+		if event.Channels != nil {
+			channelRepo := database_sqlite.NewChannelRepository(ctx, tx)
+			for _, channel := range *event.Channels {
+				if err := channelRepo.Save(channel); err != nil {
+					return err
+				}
+			}
+		}
+
+		// Save all events
+		if event.Items != nil {
+			eventRepo := database_sqlite.NewEpgDataRepository(ctx, tx)
+			for _, programme := range *event.Items {
+				if err := eventRepo.Save(programme, rawInput); err != nil {
+					return err
+				}
+			}
+		}
+
 		return nil
 	})
 }

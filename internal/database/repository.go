@@ -9,3 +9,7 @@ type EpgDataRepository interface {
 	// GetAll(ctx context.Context) ([]domain.EpgEvent, error)
 	// DeleteExpired(ctx context.Context, preserveAfter time.Time) error
 }
+
+type EpgChannelRepository interface {
+	Save(channel domain.EpgEventChannel) error
+}
