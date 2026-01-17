@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"epg-aggregator/internal/database"
 	"epg-aggregator/internal/domain"
+	"fmt"
+	"log/slog"
 	"time"
 )
 
@@ -16,7 +18,7 @@ type sqliteEpgEventRepository struct {
 const (
 	QUERY_SAVE_EVENT = `
 		INSERT INTO events
-			(channel_id, start_at, stops_at, contents)
+			(channel_id, start_at, stops_at, content)
 		VALUES
 			(?, ?, ?, ?);
 	`
@@ -39,6 +41,7 @@ func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRep
 }
 
 func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) error {
+	slog.Debug("Trying to save event...")
 	_, err := r.tx.ExecContext(
 		r.ctx,
 		QUERY_SAVE_EVENT,
@@ -47,6 +50,7 @@ func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) e
 		event.StopUt,
 		payload,
 	)
+	slog.Debug(fmt.Sprintf("Event result %v", err))
 	return err
 }
 

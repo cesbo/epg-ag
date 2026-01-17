@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"epg-aggregator/internal/database"
 	"epg-aggregator/internal/domain"
+	"log/slog"
 )
 
 type SqliteChannelRepository struct {
@@ -35,9 +36,10 @@ func NewChannelRepository(ctx context.Context, tx *sql.Tx) database.EpgChannelRe
 }
 
 func (r *SqliteChannelRepository) Save(channel domain.EpgChannel) error {
+	slog.Debug("Trying to save channel", "channel", channel)
 	_, err := r.tx.ExecContext(
 		r.ctx,
-		QUERY_SAVE_EVENT,
+		QUERY_SAVE_CHANNEL,
 		channel.Id,
 		channel.Name,
 	)

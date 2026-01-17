@@ -35,9 +35,9 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 
 	eventData := domain.EpgData{}
 	if err := json.Unmarshal(completeInputJSON, &eventData); err != nil {
-		slog.Error("Failed to decode request: " + err.Error())
+		slog.Error("failed to decode request: " + err.Error())
 		Put400JSONResponse{
-			Message: "Failed to decode request",
+			Message: "failed to decode request",
 		}.VisitPutResponse(w)
 		return
 	}

@@ -22,8 +22,9 @@ const (
 func main() {
 	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, SUMMARY_APPLICATION_PORT)
 	_ = flag.Int("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
-
 	flag.Parse()
+
+	slog.SetLogLoggerLevel(slog.LevelDebug)
 
 	if err := database_sqlite.InitDatabase(); err != nil {
 		slog.Error("failed to initialize the database connection", "error", err)
