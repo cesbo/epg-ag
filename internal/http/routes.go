@@ -66,7 +66,7 @@ func (s *EpgAggregatorServer) GetEpgXml(w http.ResponseWriter, r *http.Request) 
 	var err error
 	action := func() error {
 		return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
-			resultXmlTv, err = processing.PullCompleteEpg(ctx, tx)
+			resultXmlTv, err = processing.GetCompleteEpg(ctx, tx)
 			slog.Debug("Got the response", "xmltv", resultXmlTv)
 			return err
 		})

@@ -1,12 +1,8 @@
 package processing
 
 import (
-	"context"
-	"database/sql"
 	"encoding/xml"
-	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
-	"log/slog"
 	"time"
 )
 
@@ -21,31 +17,7 @@ const (
 	generatorInfoUrl  = "https://senta.tv"
 )
 
-func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
-	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
-	startingFrom := time.Now()
-	events, err := eventRepository.GetRelevant(startingFrom)
-	if err != nil {
-		return "", err
-	}
-
-	slog.Debug("events retrieved")
-
-	channelIds := make([]string, 0, len(events))
-	for _, event := range events {
-		channelIds = append(channelIds, event.Channel)
-	}
-
-	channelRepository := repository_sqlite.NewChannelRepository(ctx, tx)
-	channels, err := channelRepository.GetByIds(channelIds)
-	if err != nil {
-		return "", err
-	}
-
-	return dataSetToXmlTV(events, channels)
-}
-
-func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
+func mapToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
 	tv.Date = *millisToXmlTvTime(time.Now().UnixMilli())
