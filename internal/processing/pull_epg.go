@@ -3,8 +3,10 @@ package processing
 import (
 	"context"
 	"database/sql"
+	"encoding/xml"
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
+	"log/slog"
 	"time"
 )
 
@@ -20,6 +22,8 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 		return "", err
 	}
 
+	slog.Debug("events retrieved")
+
 	var channelIds []string
 	for _, event := range events {
 		channelIds = append(channelIds, event.Channel)
@@ -31,11 +35,10 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 		return "", err
 	}
 
-	xmltv := dataSetToXmlTV(events, channels)
-	return xmltv, nil
+	return dataSetToXmlTV(events, channels)
 }
 
-func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) string {
+func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
 	for _, channel := range channels {
@@ -55,7 +58,8 @@ func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) stri
 		})
 	}
 
-	return ""
+	result, err := xml.Marshal(tv)
+	return string(result), err
 }
 
 func millisToXmlTvTime(timestamp int64) *string {

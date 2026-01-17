@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"epg-aggregator/internal/database"
 	"epg-aggregator/internal/domain"
+	"fmt"
 	"log/slog"
+	"strings"
 )
 
 type SqliteChannelRepository struct {
@@ -22,9 +24,10 @@ const (
 	`
 
 	QUERY_GET_CHANNELS_BY_IDS = `
-		SELECT (channel_id, channel_name)
+		SELECT
+			channel_id, channel_name
 		FROM channels
-		WHERE channel_id IN (?);
+		WHERE channel_id IN (%s);
 	`
 )
 
@@ -47,7 +50,18 @@ func (r *SqliteChannelRepository) Save(channel domain.EpgChannel) error {
 }
 
 func (r *SqliteChannelRepository) GetByIds(ids []string) ([]domain.EpgChannel, error) {
-	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_CHANNELS_BY_IDS, ids)
+	if len(ids) == 0 {
+		return []domain.EpgChannel{}, nil
+	}
+
+	quotedIds := make([]string, 0, len(ids))
+	for _, id := range ids {
+		quotedIds = append(quotedIds, fmt.Sprintf("'%s'", id))
+	}
+	slog.Debug("Got the array", "ids", quotedIds)
+	query := fmt.Sprintf(QUERY_GET_CHANNELS_BY_IDS, strings.Join(quotedIds, ", "))
+	slog.Debug("the query is", "query", query)
+	rows, err := r.tx.QueryContext(r.ctx, query)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return []domain.EpgChannel{}, nil

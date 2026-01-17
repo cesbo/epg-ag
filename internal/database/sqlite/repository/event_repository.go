@@ -25,12 +25,12 @@ const (
 
 	QUERY_GET_RELEVANT_EVENTS = `
 		SELECT
-			(event_id, channel_id, start_at, stops_at, content)
+			event_id, channel_id, start_at, stops_at, content
 		FROM events
-		WHERE
-			? <= stops_at
 		;
 	`
+	// WHERE
+	//	? <= stops_at
 )
 
 func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRepository {
@@ -55,12 +55,13 @@ func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) e
 }
 
 func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.EpgEvent, error) {
-	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS, notBefore)
+	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS, notBefore.UnixMilli())
 
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return []domain.EpgEvent{}, nil
 		} else {
+			slog.Error("failed to get events", "error", err)
 			return nil, err
 		}
 	}
@@ -70,7 +71,7 @@ func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.Ep
 	for rows.Next() {
 		var event domain.EpgEvent
 		// (event_id, channel_id, start_at, stops_at, content)
-		if err := rows.Scan(&event.EventId, &event.Channel, event.StartUt, event.StopUt, event.Payload); err != nil {
+		if err := rows.Scan(&event.EventId, &event.Channel, &event.StartUt, &event.StopUt, &event.Payload); err != nil {
 			return nil, err
 		}
 		events = append(events, event)
