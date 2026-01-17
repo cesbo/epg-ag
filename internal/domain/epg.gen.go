@@ -3,8 +3,14 @@
 package domain
 
 type Tv struct {
-	Channel   []Channel   `xml:"channel"`
-	Programme []Programme `xml:"programme"`
+	Date              string      `xml:"date,attr"`
+	GeneratorInfoName string      `xml:"generator-info-name,attr"`
+	GeneratorInfoUrl  string      `xml:"generator-info-url,attr"`
+	SourceDataUrl     string      `xml:"source-data-url,attr"`
+	SourceInfoName    string      `xml:"source-info-name,attr"`
+	SourceInfoUrl     string      `xml:"source-info-url,attr"`
+	Channel           []Channel   `xml:"channel"`
+	Programme         []Programme `xml:"programme"`
 }
 
 type Channel struct {

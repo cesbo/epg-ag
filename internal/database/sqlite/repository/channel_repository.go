@@ -58,9 +58,7 @@ func (r *SqliteChannelRepository) GetByIds(ids []string) ([]domain.EpgChannel, e
 	for _, id := range ids {
 		quotedIds = append(quotedIds, fmt.Sprintf("'%s'", id))
 	}
-	slog.Debug("Got the array", "ids", quotedIds)
 	query := fmt.Sprintf(QUERY_GET_CHANNELS_BY_IDS, strings.Join(quotedIds, ", "))
-	slog.Debug("the query is", "query", query)
 	rows, err := r.tx.QueryContext(r.ctx, query)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -71,7 +69,7 @@ func (r *SqliteChannelRepository) GetByIds(ids []string) ([]domain.EpgChannel, e
 	}
 	defer rows.Close()
 
-	var channels []domain.EpgChannel
+	channels := make([]domain.EpgChannel, 0, len(ids))
 	for rows.Next() {
 		var channel domain.EpgChannel
 		if err := rows.Scan(&channel.Id, &channel.Name); err != nil {

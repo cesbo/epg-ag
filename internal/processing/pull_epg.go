@@ -24,7 +24,7 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 
 	slog.Debug("events retrieved")
 
-	var channelIds []string
+	channelIds := make([]string, 0, len(events))
 	for _, event := range events {
 		channelIds = append(channelIds, event.Channel)
 	}
@@ -41,6 +41,7 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
+	tv.Channel = make([]domain.Channel, 0, len(channels))
 	for _, channel := range channels {
 		tv.Channel = append(tv.Channel, domain.Channel{
 			ID: channel.Id,
@@ -50,6 +51,7 @@ func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (str
 		})
 	}
 
+	tv.Programme = make([]domain.Programme, 0, len(events))
 	for _, event := range events {
 		tv.Programme = append(tv.Programme, domain.Programme{
 			Channel: event.Channel,
