@@ -12,11 +12,6 @@ const (
 	timeFormat = "20060102150405"
 )
 
-type completeEventDataSet struct {
-	channels map[int64]domain.EpgChannel
-	events   map[int64]domain.EpgEvent
-}
-
 func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
 	startingFrom := time.Now()
@@ -25,22 +20,25 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 		return "", err
 	}
 
-	dataset := aggregateEvents(events)
-	xmltv := dataSetToXmlTV(dataset)
+	var channelIds []string
+	for _, event := range events {
+		channelIds = append(channelIds, event.Channel)
+	}
+
+	channelRepository := repository_sqlite.NewChannelRepository(ctx, tx)
+	channels, err := channelRepository.GetByIds(channelIds)
+	if err != nil {
+		return "", err
+	}
+
+	xmltv := dataSetToXmlTV(events, channels)
 	return xmltv, nil
 }
 
-func aggregateEvents(events []domain.EpgEvent) completeEventDataSet {
-	var result completeEventDataSet
-	// Aggregate channels
-	// Aggregate events
-	return result
-}
-
-func dataSetToXmlTV(dataset completeEventDataSet) string {
+func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) string {
 	var tv domain.Tv
 
-	for _, channel := range dataset.channels {
+	for _, channel := range channels {
 		tv.Channel = append(tv.Channel, domain.Channel{
 			ID: channel.Id,
 			DisplayName: []domain.DisplayName{
@@ -49,7 +47,7 @@ func dataSetToXmlTV(dataset completeEventDataSet) string {
 		})
 	}
 
-	for _, event := range dataset.events {
+	for _, event := range events {
 		tv.Programme = append(tv.Programme, domain.Programme{
 			Channel: event.Channel,
 			Start:   *millisToXmlTvTime(event.StartUt),

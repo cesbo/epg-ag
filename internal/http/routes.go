@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strings"
 )
 
 func (s *EpgAggregatorServer) Get(w http.ResponseWriter, r *http.Request) {
@@ -60,4 +61,29 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *EpgAggregatorServer) GetEpgXml(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	var resultXmlTv string
+	var err error
+	action := func() error {
+		return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
+			resultXmlTv, err = processing.PullCompleteEpg(ctx, tx)
+			return err
+		})
+	}
+
+	if err := action(); err != nil {
+		slog.Error("failed to process EPG event", "error", err)
+		Put500JSONResponse{
+			Message: "failed to process EPG event",
+		}.VisitPutResponse(w)
+		return
+	}
+
+	GetEpgXml200ApplicationxmlResponse{
+		Body:          strings.NewReader(resultXmlTv),
+		ContentLength: int64(len([]byte(resultXmlTv))),
+		Headers: GetEpgXml200ResponseHeaders{
+			Connection: "close",
+		},
+	}.VisitGetEpgXmlResponse(w)
 }
