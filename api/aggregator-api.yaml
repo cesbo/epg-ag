@@ -69,13 +69,13 @@ components:
         channels:
           type: array
           items:
-            $ref: '#/components/schemas/EpgEventChannel'
+            $ref: '#/components/schemas/EpgChannel'
         items:
           type: array
           items:
             $ref: '#/components/schemas/EpgEvent'
 
-    EpgEventChannel:
+    EpgChannel:
       type: object
       required:
         - id

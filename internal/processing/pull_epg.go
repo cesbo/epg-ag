@@ -13,7 +13,7 @@ const (
 )
 
 type completeEventDataSet struct {
-	channels map[int64]domain.EpgEventChannel
+	channels map[int64]domain.EpgChannel
 	events   map[int64]domain.EpgEvent
 }
 
@@ -30,7 +30,7 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	return xmltv, nil
 }
 
-func aggregateEvents(allEvents []domain.EpgEvent) completeEventDataSet {
+func aggregateEvents(events []domain.EpgEvent) completeEventDataSet {
 	var result completeEventDataSet
 	// Aggregate channels
 	// Aggregate events

@@ -6,7 +6,8 @@ import (
 )
 
 type EpgChannelRepository interface {
-	Save(channel domain.EpgEventChannel) error
+	Save(channel domain.EpgChannel) error
+	GetByIds(ids []string) ([]domain.EpgChannel, error)
 }
 
 type EpgEventRepository interface {
