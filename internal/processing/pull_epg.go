@@ -12,6 +12,13 @@ import (
 
 const (
 	timeFormat = "20060102150405"
+
+	xmlTvHeader = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE tv SYSTEM "xmltv.dtd">`
+
+	sourceInfoUrl     = "https://senta.tv"
+	sourceInfoName    = "Senta EPG Aggregator"
+	generatorInfoName = "Senta EPG Aggregator/1.0"
+	generatorInfoUrl  = "https://senta.tv"
 )
 
 func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
@@ -41,6 +48,12 @@ func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
+	tv.Date = *millisToXmlTvTime(time.Now().UnixMilli())
+	tv.SourceInfoUrl = sourceInfoUrl
+	tv.SourceInfoName = sourceInfoName
+	tv.GeneratorInfoName = generatorInfoName
+	tv.GeneratorInfoUrl = generatorInfoUrl
+
 	tv.Channel = make([]domain.Channel, 0, len(channels))
 	for _, channel := range channels {
 		tv.Channel = append(tv.Channel, domain.Channel{
@@ -61,7 +74,7 @@ func dataSetToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (str
 	}
 
 	result, err := xml.Marshal(tv)
-	return string(result), err
+	return xmlTvHeader + string(result), err
 }
 
 func millisToXmlTvTime(timestamp int64) *string {
