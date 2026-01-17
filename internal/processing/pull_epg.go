@@ -17,14 +17,10 @@ type completeEventDataSet struct {
 	events   map[int64]domain.EpgEvent
 }
 
-func PullCompleteEpg(ctx context.Context) (string, error) {
+func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
+	_ = database_sqlite.NewEpgEventRepository(ctx, tx)
+
 	var events []domain.EpgEvent
-	if err := database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
-		_ = database_sqlite.NewEpgDataRepository(ctx, tx)
-		return nil
-	}); err != nil {
-		return "", err
-	}
 
 	dataset := aggregateEvents(events)
 	xmltv := dataSetToXmlTV(dataset)

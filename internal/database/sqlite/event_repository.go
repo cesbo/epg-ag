@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-type SqliteEpgDataRepository struct {
+type sqliteEpgEventRepository struct {
 	ctx context.Context
 	tx  *sql.Tx
 }
@@ -20,23 +20,57 @@ const (
 		VALUES
 			(?, ?, ?, ?);
 	`
+
+	QUERY_GET_RELEVANT_EVENTS = `
+		SELECT
+			(event_id, channel_id, start_at, stops_at, content)
+		FROM events
+		WHERE
+			? <= stops_at
+		;
+	`
 )
 
-func NewEpgDataRepository(ctx context.Context, tx *sql.Tx) database.EpgDataRepository {
-	return &SqliteEpgDataRepository{
+func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRepository {
+	return &sqliteEpgEventRepository{
 		ctx,
 		tx,
 	}
 }
 
-func (r *SqliteEpgDataRepository) Save(event domain.EpgEvent, payload []byte) error {
+func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) error {
 	_, err := r.tx.ExecContext(
 		r.ctx,
 		QUERY_SAVE_EVENT,
 		event.Channel,
-		time.UnixMilli(event.StartUt),
-		time.UnixMilli(event.StopUt),
+		event.StartUt,
+		event.StopUt,
 		payload,
 	)
 	return err
+}
+
+func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.EpgEvent, error) {
+	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS, notBefore)
+
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return []domain.EpgEvent{}, nil
+		} else {
+			return nil, err
+		}
+	}
+	defer rows.Close()
+
+	var events []domain.EpgEvent
+	for rows.Next() {
+		var event domain.EpgEvent
+		// (event_id, channel_id, start_at, stops_at, content)
+		if err := rows.Scan(&event.EventId, &event.Channel, event.StartUt, event.StopUt, event.Payload); err != nil {
+			return nil, err
+		}
+		events = append(events, event)
+	}
+
+	return events, nil
 }

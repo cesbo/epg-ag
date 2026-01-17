@@ -106,6 +106,8 @@ components:
         stop_ut:
           type: integer
           format: int64
+        payload:
+          type: string
       additionalProperties: true
 
     ErrorResponse:

@@ -31,6 +31,7 @@ type EpgData struct {
 type EpgEvent struct {
 	Channel              string                 `json:"channel"`
 	EventId              int                    `json:"event_id"`
+	Payload              *string                `json:"payload,omitempty"`
 	StartUt              int64                  `json:"start_ut"`
 	StopUt               int64                  `json:"stop_ut"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -94,6 +95,14 @@ func (a *EpgEvent) UnmarshalJSON(b []byte) error {
 		delete(object, "event_id")
 	}
 
+	if raw, found := object["payload"]; found {
+		err = json.Unmarshal(raw, &a.Payload)
+		if err != nil {
+			return fmt.Errorf("error reading 'payload': %w", err)
+		}
+		delete(object, "payload")
+	}
+
 	if raw, found := object["start_ut"]; found {
 		err = json.Unmarshal(raw, &a.StartUt)
 		if err != nil {
@@ -137,6 +146,13 @@ func (a EpgEvent) MarshalJSON() ([]byte, error) {
 	object["event_id"], err = json.Marshal(a.EventId)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'event_id': %w", err)
+	}
+
+	if a.Payload != nil {
+		object["payload"], err = json.Marshal(a.Payload)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'payload': %w", err)
+		}
 	}
 
 	object["start_ut"], err = json.Marshal(a.StartUt)
@@ -581,20 +597,20 @@ func (sh *strictHandler) GetEpgXml(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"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",
+	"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",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

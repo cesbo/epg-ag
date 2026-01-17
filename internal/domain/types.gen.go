@@ -18,6 +18,7 @@ type EpgData struct {
 type EpgEvent struct {
 	Channel              string                 `json:"channel"`
 	EventId              int                    `json:"event_id"`
+	Payload              *string                `json:"payload,omitempty"`
 	StartUt              int64                  `json:"start_ut"`
 	StopUt               int64                  `json:"stop_ut"`
 	AdditionalProperties map[string]interface{} `json:"-"`
@@ -81,6 +82,14 @@ func (a *EpgEvent) UnmarshalJSON(b []byte) error {
 		delete(object, "event_id")
 	}
 
+	if raw, found := object["payload"]; found {
+		err = json.Unmarshal(raw, &a.Payload)
+		if err != nil {
+			return fmt.Errorf("error reading 'payload': %w", err)
+		}
+		delete(object, "payload")
+	}
+
 	if raw, found := object["start_ut"]; found {
 		err = json.Unmarshal(raw, &a.StartUt)
 		if err != nil {
@@ -124,6 +133,13 @@ func (a EpgEvent) MarshalJSON() ([]byte, error) {
 	object["event_id"], err = json.Marshal(a.EventId)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'event_id': %w", err)
+	}
+
+	if a.Payload != nil {
+		object["payload"], err = json.Marshal(a.Payload)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'payload': %w", err)
+		}
 	}
 
 	object["start_ut"], err = json.Marshal(a.StartUt)

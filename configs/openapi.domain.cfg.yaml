@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/HEAD/configuration-schema.json
 package: domain
-output: ../internal/domain/types.gen.go
+output: ../../internal/domain/types.gen.go
 generate:
   models: true
 output-options:

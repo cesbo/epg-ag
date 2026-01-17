@@ -21,7 +21,7 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, event domain.EpgData, rawInpu
 
 		// Save all events
 		if event.Items != nil {
-			eventRepo := database_sqlite.NewEpgDataRepository(ctx, tx)
+			eventRepo := database_sqlite.NewEpgEventRepository(ctx, tx)
 			for _, programme := range *event.Items {
 				if err := eventRepo.Save(programme, rawInput); err != nil {
 					return err
