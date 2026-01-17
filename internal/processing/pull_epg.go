@@ -3,7 +3,7 @@ package processing
 import (
 	"context"
 	"database/sql"
-	database_sqlite "epg-aggregator/internal/database/sqlite"
+	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
 	"time"
 )
@@ -18,9 +18,12 @@ type completeEventDataSet struct {
 }
 
 func PullCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
-	_ = database_sqlite.NewEpgEventRepository(ctx, tx)
-
-	var events []domain.EpgEvent
+	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
+	startingFrom := time.Now()
+	events, err := eventRepository.GetRelevant(startingFrom)
+	if err != nil {
+		return "", err
+	}
 
 	dataset := aggregateEvents(events)
 	xmltv := dataSetToXmlTV(dataset)

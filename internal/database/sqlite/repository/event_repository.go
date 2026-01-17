@@ -1,4 +1,4 @@
-package database_sqlite
+package repository_sqlite
 
 import (
 	"context"
