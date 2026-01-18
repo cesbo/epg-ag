@@ -18,9 +18,17 @@ type sqliteEpgEventRepository struct {
 const (
 	QUERY_SAVE_EVENT = `
 		INSERT INTO events
-			(channel_id, start_at, stops_at, content)
+			(event_id, channel_id, start_at, stops_at, content)
 		VALUES
-			(?, ?, ?, ?);
+			(?1, ?2, ?3, ?4, ?5)
+		ON CONFLICT(event_id)
+		DO UPDATE SET
+			channel_id = ?2,
+			start_at = ?3,
+			stops_at = ?4,
+			content = ?5
+		WHERE event_id = ?1
+		;
 	`
 
 	QUERY_GET_RELEVANT_EVENTS = `
@@ -41,10 +49,11 @@ func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRep
 }
 
 func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) error {
-	slog.Debug("Trying to save event...")
+	slog.Debug("Trying to save event...", "event", event)
 	_, err := r.tx.ExecContext(
 		r.ctx,
 		QUERY_SAVE_EVENT,
+		event.EventId,
 		event.Channel,
 		event.StartUt,
 		event.StopUt,

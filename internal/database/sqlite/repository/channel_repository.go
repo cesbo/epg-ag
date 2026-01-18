@@ -20,7 +20,10 @@ const (
 		INSERT INTO channels
 			(channel_id, channel_name)
 		VALUES
-			(?, ?);
+			(?1, ?2)
+		ON CONFLICT(channel_id)
+		DO UPDATE SET channel_name = ?2 WHERE channel_id = ?1
+		;
 	`
 
 	QUERY_GET_CHANNELS_BY_IDS = `
