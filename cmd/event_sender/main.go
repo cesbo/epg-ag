@@ -58,7 +58,9 @@ func sendJSONFile(filePath, url string) error {
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusOK &&
+		resp.StatusCode != http.StatusCreated &&
+		resp.StatusCode != http.StatusAccepted {
 		return fmt.Errorf("сервер вернул ошибку: %s - %s", resp.Status, body)
 	}
 
