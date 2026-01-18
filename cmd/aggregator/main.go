@@ -6,6 +6,7 @@ import (
 	transport_http "epg-aggregator/internal/http"
 	"flag"
 	"log/slog"
+	"time"
 )
 
 //go:generate go tool oapi-codegen -config ../../configs/openapi.api.cfg.yaml ../../api/aggregator-api.yaml
@@ -16,16 +17,23 @@ const (
 	SUMMARY_APPLICATION_PORT = "Port that is used to serve application"
 	DEFAULT_APPLICATION_PORT = 5000
 
-	SUMMARY_EXPIRATION_HOURS = "Number of hours to store the parts of EPG data"
-	DEFAULT_EXPIRATION_HOURS = 12
+	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data"
+	DEFAULT_EXPIRATION_HOURS = 7 * 12 * time.Hour
+
+	SUMMARY_VERBOSE = "Print extended output, useful for debugging and troubleshooting"
+	DEFAULT_VERBOSE = false
 )
 
 func main() {
 	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, SUMMARY_APPLICATION_PORT)
-	_ = flag.Int("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
+	expireArg := flag.Duration("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
+	verboseArg := flag.Bool("verbose", DEFAULT_VERBOSE, SUMMARY_VERBOSE)
+
 	flag.Parse()
 
-	slog.SetLogLoggerLevel(slog.LevelDebug)
+	if *verboseArg {
+		slog.SetLogLoggerLevel(slog.LevelDebug)
+	}
 
 	if err := database_sqlite.InitDatabase(); err != nil {
 		slog.Error("failed to initialize the database connection", "error", err)
@@ -37,7 +45,7 @@ func main() {
 		panic(err)
 	}
 
-	go cron.RepeatAutoremoveTask()
+	go cron.RepeatAutoremoveTask(*expireArg)
 
 	if err := transport_http.StartHttpServer(*portArg); err != nil {
 		slog.Error("could not start server", "error", err)

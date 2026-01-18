@@ -10,15 +10,14 @@ import (
 )
 
 const (
-	expirationWindow = 7 * 24 * time.Hour
 	autoremoveWindow = 24 * time.Hour
 )
 
-func RepeatAutoremoveTask() {
+func RepeatAutoremoveTask(expirationWindow time.Duration) {
 	for {
 		time.Sleep(autoremoveWindow)
 		slog.Info("autoremove task is triggered")
-		err := dbAutoremoveRoutine()
+		err := dbAutoremoveRoutine(expirationWindow)
 		if err == nil {
 			slog.Info("autoremove task is completed")
 		} else {
@@ -27,7 +26,7 @@ func RepeatAutoremoveTask() {
 	}
 }
 
-func dbAutoremoveRoutine() error {
+func dbAutoremoveRoutine(expirationWindow time.Duration) error {
 	ctx := context.Background()
 	ctx.Done()
 	return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
