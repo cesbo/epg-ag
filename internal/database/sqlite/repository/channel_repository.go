@@ -39,6 +39,13 @@ const (
 		LEFT JOIN events e ON ch.channel_id = e.channel_id
 		WHERE e.channel_id IS NULL;
 	`
+
+	QUERY_DELETE_CHANNELS_BY_IDS = `
+		DELETE
+			channel_id, channel_name
+		FROM channels
+		WHERE channel_id IN (%s);
+	`
 )
 
 func NewChannelRepository(ctx context.Context, tx *sql.Tx) database.EpgChannelRepository {
@@ -64,11 +71,7 @@ func (r *SqliteChannelRepository) GetByIds(ids []string) ([]domain.EpgChannel, e
 		return []domain.EpgChannel{}, nil
 	}
 
-	quotedIds := make([]string, 0, len(ids))
-	for _, id := range ids {
-		quotedIds = append(quotedIds, fmt.Sprintf("'%s'", id))
-	}
-	query := fmt.Sprintf(QUERY_GET_CHANNELS_BY_IDS, strings.Join(quotedIds, ", "))
+	query := prepQueryWithIds(QUERY_GET_CHANNELS_BY_IDS, ids)
 	rows, err := r.tx.QueryContext(r.ctx, query)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -102,5 +105,26 @@ func (r *SqliteChannelRepository) DeleteChannelsWithoutEvents() error {
 	}
 	defer rows.Close()
 
-	return nil
+	var channelIds []string
+	for rows.Next() {
+		var channelId string
+		rows.Scan(&channelId)
+		channelIds = append(channelIds, channelId)
+	}
+
+	query := prepQueryWithIds(QUERY_DELETE_CHANNELS_BY_IDS, channelIds)
+
+	_, err = r.tx.ExecContext(
+		r.ctx,
+		query,
+	)
+	return err
+}
+
+func prepQueryWithIds(query string, ids []string) string {
+	quotedIds := make([]string, 0, len(ids))
+	for _, id := range ids {
+		quotedIds = append(quotedIds, fmt.Sprintf("'%s'", id))
+	}
+	return fmt.Sprintf(query, strings.Join(quotedIds, ", "))
 }
