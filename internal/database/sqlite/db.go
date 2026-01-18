@@ -3,6 +3,7 @@ package database_sqlite
 import (
 	"context"
 	"database/sql"
+	"log/slog"
 	"sync"
 
 	"modernc.org/sqlite"
@@ -12,16 +13,13 @@ import (
 const (
 	connectionString = "epg_agg.db"
 
+	// https://theitsolutions.io/blog/modernc.org-sqlite-with-go
 	initSQL = `
-		PRAGMA journal_mode = WAL;
 		PRAGMA synchronous = NORMAL;
 		PRAGMA temp_store = MEMORY;
-		PRAGMA mmap_size = 30000000000; -- 30GB
 		PRAGMA busy_timeout = 5000;
 		PRAGMA automatic_index = true;
 		PRAGMA foreign_keys = ON;
-		PRAGMA analysis_limit = 1000;
-		PRAGMA trusted_schema = OFF;
 	`
 )
 
@@ -61,4 +59,14 @@ func DoInTransaction(ctx context.Context, fn func(tx *sql.Tx) error) error {
 	}
 
 	return tx.Commit()
+}
+
+func Vacuum(ctx context.Context) error {
+	if db == nil {
+		slog.Debug("failed to vacuum, db is not configured - skip")
+		return nil
+	}
+
+	_, err := db.ExecContext(ctx, "VACUUM;")
+	return err
 }

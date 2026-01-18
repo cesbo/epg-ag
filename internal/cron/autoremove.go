@@ -41,6 +41,6 @@ func dbAutoremoveRoutine(expirationWindow time.Duration) error {
 			return err
 		}
 
-		return nil
+		return database_sqlite.Vacuum(ctx)
 	})
 }
