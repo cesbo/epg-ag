@@ -1,6 +1,7 @@
 package main
 
 import (
+	"epg-aggregator/internal/cron"
 	database_sqlite "epg-aggregator/internal/database/sqlite"
 	transport_http "epg-aggregator/internal/http"
 	"flag"
@@ -35,6 +36,8 @@ func main() {
 		slog.Error("failed to run the database migrations", "error", err)
 		panic(err)
 	}
+
+	go cron.RepeatAutoremoveTask()
 
 	if err := transport_http.StartHttpServer(*portArg); err != nil {
 		slog.Error("could not start server", "error", err)
