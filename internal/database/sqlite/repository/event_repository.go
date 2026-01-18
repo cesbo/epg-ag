@@ -39,6 +39,10 @@ const (
 	`
 	// WHERE
 	//	? <= stops_at
+
+	QUERY_DELETE_EXPIRED_EVENTS = `
+		DELETE FROM events WHERE stops_at < ?1;
+	`
 )
 
 func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRepository {
@@ -87,4 +91,13 @@ func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.Ep
 	}
 
 	return events, nil
+}
+
+func (r *sqliteEpgEventRepository) Delete(endsBefore time.Time) error {
+	_, err := r.tx.ExecContext(
+		r.ctx,
+		QUERY_DELETE_EXPIRED_EVENTS,
+		endsBefore.UnixMilli(),
+	)
+	return err
 }

@@ -32,6 +32,13 @@ const (
 		FROM channels
 		WHERE channel_id IN (%s);
 	`
+
+	QUERY_GET_CHANNELS_WITHOUT_EVENTS = `
+		SELECT DISTINCT channel_id
+		FROM channels ch
+		LEFT JOIN events e ON ch.channel_id = e.channel_id
+		WHERE e.channel_id IS NULL;
+	`
 )
 
 func NewChannelRepository(ctx context.Context, tx *sql.Tx) database.EpgChannelRepository {
@@ -82,4 +89,18 @@ func (r *SqliteChannelRepository) GetByIds(ids []string) ([]domain.EpgChannel, e
 	}
 
 	return channels, nil
+}
+
+func (r *SqliteChannelRepository) DeleteChannelsWithoutEvents() error {
+	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_CHANNELS_WITHOUT_EVENTS)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil
+		} else {
+			return err
+		}
+	}
+	defer rows.Close()
+
+	return nil
 }
