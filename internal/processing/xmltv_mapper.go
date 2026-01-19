@@ -28,6 +28,11 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 	tv.GeneratorInfoName = generatorInfoName
 	tv.GeneratorInfoUrl = generatorInfoUrl
 
+	if len(epgEvents) == 0 {
+		result, err := xml.Marshal(tv)
+		return xmlTvHeader + string(result), err
+	}
+
 	eventText := *epgEvents[0].Payload
 	event := make(map[string]interface{})
 	if err := json.Unmarshal([]byte(eventText), &event); err != nil {

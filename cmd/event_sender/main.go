@@ -15,9 +15,9 @@ const (
 )
 
 func main() {
-	filePath := filepath.Join("assets", "examples", "event_1.json")
+	filePath := filepath.Join("assets", "example_events", "event_1.json")
 
-	entries, err := os.ReadDir("assets/examples")
+	entries, err := os.ReadDir("assets/example_events")
 	if err != nil {
 		panic(fmt.Errorf("не удалось открыть директорию: %v", err))
 	}
