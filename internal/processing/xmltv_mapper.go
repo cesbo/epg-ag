@@ -34,60 +34,66 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 	}
 
 	eventText := *epgEvents[0].Payload
-	event := make(map[string]interface{})
+	event := make(map[string]any)
 	if err := json.Unmarshal([]byte(eventText), &event); err != nil {
 		return "", err
 	}
 
-	channels := event["channels"].([]interface{})
+	channels := event["channels"].([]any)
 	tv.Channel = make([]domain.Channel, 0, len(channels))
-	for _, channel := range channels {
-		ch := channel.(map[string]interface{})
-		slog.Debug("Processing", "channel", ch)
+	for _, ch := range channels {
+		channel := ch.(map[string]any)
+		slog.Debug("Processing", "channel", channel)
 
 		tv.Channel = append(tv.Channel, domain.Channel{
-			ID: ch["id"].(string),
+			ID: channel["id"].(string),
 			DisplayName: []domain.DisplayName{
-				{CharData: ch["name"].(string)},
+				{CharData: channel["name"].(string)},
 			},
 		})
 	}
 
-	events := event["items"].([]interface{})
+	events := event["items"].([]any)
 	tv.Programme = make([]domain.Programme, 0, len(events))
-	for _, event := range events {
-		e := event.(map[string]interface{})
-		slog.Debug("Processing", "event", e)
-
-		titleJson := e["title"].(map[string]interface{})
-		titles := make([]domain.Title, 0, len(titleJson))
-		for language, title := range titleJson {
-			titles = append(titles, domain.Title{
-				Lang:     &language,
-				CharData: title.(string),
-			})
-		}
-
-		subtitleJson := e["subtitle"].(map[string]interface{})
-		subtitleArray := make([]domain.SubTitle, 0, len(subtitleJson))
-		for language, subtitle := range subtitleJson {
-			subtitleArray = append(subtitleArray, domain.SubTitle{
-				Lang:     language,
-				CharData: subtitle.(string),
-			})
-		}
+	for _, e := range events {
+		event := e.(map[string]any)
+		slog.Debug("Processing", "event", event)
 
 		tv.Programme = append(tv.Programme, domain.Programme{
-			Channel:  e["channel"].(string),
-			Start:    *millisToXmlTvTime(int64(e["start_ut"].(float64))),
-			Stop:     millisToXmlTvTime(int64(e["stop_ut"].(float64))),
-			Title:    titles,
-			SubTitle: subtitleArray,
+			Channel:  event["channel"].(string),
+			Start:    *millisToXmlTvTime(int64(event["start_ut"].(float64))),
+			Stop:     millisToXmlTvTime(int64(event["stop_ut"].(float64))),
+			Title:    programmeTitle(event),
+			SubTitle: programmeSubtitle(event),
 		})
 	}
 
 	result, err := xml.Marshal(tv)
 	return xmlTvHeader + string(result), err
+}
+
+func programmeTitle(event map[string]any) []domain.Title {
+	titleJson := event["title"].(map[string]any)
+	titles := make([]domain.Title, 0, len(titleJson))
+	for language, title := range titleJson {
+		titles = append(titles, domain.Title{
+			Lang:     &language,
+			CharData: title.(string),
+		})
+	}
+	return titles
+}
+
+func programmeSubtitle(event map[string]any) []domain.SubTitle {
+	subtitleJson := event["subtitle"].(map[string]any)
+	subtitleArray := make([]domain.SubTitle, 0, len(subtitleJson))
+	for language, subtitle := range subtitleJson {
+		subtitleArray = append(subtitleArray, domain.SubTitle{
+			Lang:     language,
+			CharData: subtitle.(string),
+		})
+	}
+	return subtitleArray
 }
 
 func millisToXmlTvTime(timestamp int64) *string {

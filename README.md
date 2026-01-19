@@ -15,6 +15,11 @@ bin/epg-aggregator
 bash scripts/send_events.sh
 ```
 
+## Получить XmlTV
+```sh
+bash scripts/get_xmltv.sh
+```
+
 ---
 
 ## Возможные вопросы
