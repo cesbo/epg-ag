@@ -1,31 +1,15 @@
 # Аггрегатор EPG
 
-## Сборка
-```sh
-bash scripts/build.sh
-```
-
-## Запуск
-```sh
-bin/epg-aggregator
-```
-
-## Отправить тестовое событие
-```sh
-bash scripts/send_events.sh
-```
-
-## Получить XmlTV
-```sh
-bash scripts/get_xmltv.sh
-```
-
----
+## Сборка, запуск и работа с данными
+Все варианты взаимодействия с программой перечислены в каталоге [scripts](./scripts/README.md)
 
 ## Возможные вопросы
 
 ### Где можно посмотреть, как JSON маппится в XmlTV?
 В [xmltv_mapper.go](./internal/processing/xmltv_mapper.go)
+
+### Как происходит автоудаление данных?
+[autoremove.go](./internal/cron/autoremove.go)
 
 ---
 
