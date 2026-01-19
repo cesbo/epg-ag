@@ -45,8 +45,8 @@ type Programme struct {
 	Stop            *string          `xml:"stop,attr"`
 	Videoplus       *int             `xml:"videoplus,attr"`
 	VpsStart        *string          `xml:"vps-start,attr"`
-	Title           Title            `xml:"title"`
-	SubTitle        *SubTitle        `xml:"sub-title"`
+	Title           []Title          `xml:"title"`
+	SubTitle        []SubTitle       `xml:"sub-title"`
 	Desc            []Desc           `xml:"desc"`
 	Credits         *Credits         `xml:"credits"`
 	Date            *int             `xml:"date"`

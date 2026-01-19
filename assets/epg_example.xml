@@ -16,7 +16,9 @@
   <programme start="20220331180000 +0000" stop="20220331190000 +0000" channel="channel-one.tv" 
     pdc-start="20220331180000 +0000" vps-start="20220331180000 +0000" showview="12345" videoplus="67890" clumpidx="0/1">
     <title lang="en">Programme One</title>
+    <title lang="bg">Programme One</title>
     <sub-title lang="en">Pilot</sub-title>
+    <sub-title lang="bg">Pilot</sub-title>
     <desc lang="en">This programme entry showcases all possible features of the DTD</desc>
     <desc lang="en">Short description</desc>
     <desc lang="cy">Mae'r cofnod rhaglen hwn yn arddangos holl nodweddion posibl y DTD</desc> 

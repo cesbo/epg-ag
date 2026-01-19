@@ -1,8 +1,10 @@
 package processing
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"epg-aggregator/internal/domain"
+	"log/slog"
 	"time"
 )
 
@@ -17,7 +19,7 @@ const (
 	generatorInfoUrl  = "https://senta.tv"
 )
 
-func mapToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string, error) {
+func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
 	tv.Date = *millisToXmlTvTime(time.Now().UnixMilli())
@@ -26,22 +28,56 @@ func mapToXmlTV(events []domain.EpgEvent, channels []domain.EpgChannel) (string,
 	tv.GeneratorInfoName = generatorInfoName
 	tv.GeneratorInfoUrl = generatorInfoUrl
 
+	eventText := *epgEvents[0].Payload
+	event := make(map[string]interface{})
+	if err := json.Unmarshal([]byte(eventText), &event); err != nil {
+		return "", err
+	}
+
+	channels := event["channels"].([]interface{})
 	tv.Channel = make([]domain.Channel, 0, len(channels))
 	for _, channel := range channels {
+		ch := channel.(map[string]interface{})
+		slog.Debug("Processing", "channel", ch)
+
 		tv.Channel = append(tv.Channel, domain.Channel{
-			ID: channel.Id,
+			ID: ch["id"].(string),
 			DisplayName: []domain.DisplayName{
-				{CharData: channel.Name},
+				{CharData: ch["name"].(string)},
 			},
 		})
 	}
 
+	events := event["items"].([]interface{})
 	tv.Programme = make([]domain.Programme, 0, len(events))
 	for _, event := range events {
+		e := event.(map[string]interface{})
+		slog.Debug("Processing", "event", e)
+
+		titleJson := e["title"].(map[string]interface{})
+		titles := make([]domain.Title, 0, len(titleJson))
+		for language, title := range titleJson {
+			titles = append(titles, domain.Title{
+				Lang:     &language,
+				CharData: title.(string),
+			})
+		}
+
+		subtitleJson := e["subtitle"].(map[string]interface{})
+		subtitleArray := make([]domain.SubTitle, 0, len(subtitleJson))
+		for language, subtitle := range subtitleJson {
+			subtitleArray = append(subtitleArray, domain.SubTitle{
+				Lang:     language,
+				CharData: subtitle.(string),
+			})
+		}
+
 		tv.Programme = append(tv.Programme, domain.Programme{
-			Channel: event.Channel,
-			Start:   *millisToXmlTvTime(event.StartUt),
-			Stop:    millisToXmlTvTime(event.StopUt),
+			Channel:  e["channel"].(string),
+			Start:    *millisToXmlTvTime(int64(e["start_ut"].(float64))),
+			Stop:     millisToXmlTvTime(int64(e["stop_ut"].(float64))),
+			Title:    titles,
+			SubTitle: subtitleArray,
 		})
 	}
 

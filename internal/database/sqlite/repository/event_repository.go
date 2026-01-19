@@ -83,10 +83,12 @@ func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.Ep
 	var events []domain.EpgEvent
 	for rows.Next() {
 		var event domain.EpgEvent
-		// (event_id, channel_id, start_at, stops_at, content)
-		if err := rows.Scan(&event.EventId, &event.Channel, &event.StartUt, &event.StopUt, &event.Payload); err != nil {
+		var eventContent []byte
+		if err := rows.Scan(&event.EventId, &event.Channel, &event.StartUt, &event.StopUt, &eventContent); err != nil {
 			return nil, err
 		}
+		jsonText := string(eventContent)
+		event.Payload = &jsonText
 		events = append(events, event)
 	}
 
