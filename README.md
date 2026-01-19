@@ -17,6 +17,13 @@ bash scripts/send_events.sh
 
 ---
 
+## Возможные вопросы
+
+### Где можно посмотреть, как JSON маппится в XmlTV?
+В [xmltv_mapper.go](./internal/processing/xmltv_mapper.go)
+
+---
+
 ## Полезные ссылки
 
 ### XMLTV
