@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"log/slog"
+	"path/filepath"
 	"sync"
 
 	"modernc.org/sqlite"
@@ -27,7 +28,7 @@ var (
 	db *sql.DB
 )
 
-func InitDatabase() error {
+func InitDatabase(dbLocation string) error {
 	var err error
 	sync.OnceFunc(func() {
 		sqlite.RegisterConnectionHook(func(conn sqlite.ExecQuerierContext, _ string) error {
@@ -35,7 +36,7 @@ func InitDatabase() error {
 			return err
 		})
 
-		db, err = sql.Open("sqlite", connectionString)
+		db, err = sql.Open("sqlite", filepath.Join(dbLocation, connectionString))
 	})()
 	return err
 }
