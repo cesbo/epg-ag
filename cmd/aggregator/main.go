@@ -15,7 +15,7 @@ const (
 	SUMMARY_APPLICATION_PORT = "Port that is used to serve application"
 	DEFAULT_APPLICATION_PORT = 5000
 
-	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data. 1 week by default"
+	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data"
 	DEFAULT_EXPIRATION_HOURS = 7 * 12 * time.Hour
 
 	SUMMARY_VERBOSE = "Print extended output, useful for debugging and troubleshooting"

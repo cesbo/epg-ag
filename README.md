@@ -1,12 +1,25 @@
 # Аггрегатор EPG
 
+## Запуск
+После сборки
+```sh
+bin/epg-aggregator
+```
+
+Информация о дополнительных параметрах:
+```sh
+bin/epg-aggregator --help
+```
+
 ## Сборка, запуск и работа с данными
 Все варианты взаимодействия с программой перечислены в каталоге [scripts](./scripts/README.md)
 
 ## Возможные вопросы
 
 ### Где можно посмотреть, как JSON маппится в XmlTV?
-В [xmltv_mapper.go](./internal/processing/xmltv_mapper.go)
+Данные получаются в [get_xmltv.go](./internal/processing/get_xmltv.go).
+
+И форматируются в [xmltv_mapper.go](./internal/processing/xmltv_mapper.go)
 
 ### Как происходит автоудаление данных?
 [autoremove.go](./internal/cron/autoremove.go)

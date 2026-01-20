@@ -17,7 +17,7 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 		return err
 	}
 
-	slog.Debug("JSON is parsed")
+	slog.Debug("event processing - JSON is parsed")
 
 	// Save all channels
 	if indexedInput.Channels != nil {
@@ -29,7 +29,7 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 		}
 	}
 
-	slog.Debug("Channels are processed")
+	slog.Debug("event processing - Channels are processed")
 
 	// Save all events
 	if indexedInput.Items != nil && jsonInput["items"] != nil {
