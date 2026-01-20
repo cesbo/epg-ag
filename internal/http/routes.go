@@ -12,10 +12,6 @@ import (
 	"net/http"
 )
 
-type ErrorResponse struct {
-	Message string `json:"message"`
-}
-
 func Put(w http.ResponseWriter, r *http.Request) {
 	completeInputJSON, err := io.ReadAll(r.Body)
 	if err != nil {
