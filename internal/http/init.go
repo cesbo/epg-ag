@@ -19,7 +19,11 @@ func StartHttpServer(portArg int) error {
 
 	r := chi.NewRouter()
 	r.Use(
+		middleware.RequestID,
+		middleware.RealIP,
 		middleware.Logger,
+		middleware.Recoverer,
+		middleware.Compress(5),
 	)
 	r.Get("/epg.xml", GetEpgXml)
 	r.Put("/", Put)

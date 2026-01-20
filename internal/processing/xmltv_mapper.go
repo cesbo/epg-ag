@@ -13,10 +13,10 @@ const (
 
 	xmlTvHeader = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE tv SYSTEM "xmltv.dtd">`
 
-	sourceInfoUrl     = "https://senta.tv"
-	sourceInfoName    = "Senta EPG Aggregator"
-	generatorInfoName = "Senta EPG Aggregator/1.0"
-	generatorInfoUrl  = "https://senta.tv"
+	sourceInfoUrl     = "https://cesbo.com"
+	sourceInfoName    = "Cesbo EPG Aggregator"
+	generatorInfoName = "Cesbo EPG Aggregator/1.0"
+	generatorInfoUrl  = "https://cesbo.com"
 )
 
 func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (string, error) {
