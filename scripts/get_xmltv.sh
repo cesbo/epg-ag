@@ -1,1 +1,3 @@
-curl http://localhost:5000/epg.xml
+curl \
+    --verbose \
+    http://localhost:5000/epg.xml
