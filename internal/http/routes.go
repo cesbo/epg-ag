@@ -10,7 +10,14 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+
+	"github.com/go-chi/chi/v5"
 )
+
+func setupRoutes(r *chi.Mux) {
+	r.Get("/epg.xml", GetEpgXml)
+	r.Put("/", Put)
+}
 
 func Put(w http.ResponseWriter, r *http.Request) {
 	completeInputJSON, err := io.ReadAll(r.Body)
@@ -42,6 +49,7 @@ func Put(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Connection", "close")
 	w.WriteHeader(http.StatusAccepted)
 }
 

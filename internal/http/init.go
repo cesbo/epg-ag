@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 )
 
 const (
@@ -21,12 +22,14 @@ func StartHttpServer(portArg int) error {
 	r.Use(
 		middleware.RequestID,
 		middleware.RealIP,
+		middleware.CleanPath,
 		middleware.Logger,
 		middleware.Recoverer,
+		middleware.NoCache,
+		cors.AllowAll().Handler,
 		middleware.Compress(5),
 	)
-	r.Get("/epg.xml", GetEpgXml)
-	r.Put("/", Put)
+	setupRoutes(r)
 
 	server := &http.Server{
 		Handler:           r,

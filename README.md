@@ -25,7 +25,7 @@ bin/epg-aggregator --help
 [autoremove.go](./internal/cron/autoremove.go)
 
 ### Где настраиваются HTTP эндпоинты?
-[init.go](./internal/http/init.go)
+[routes.go](./internal/http/routes.go)
 
 ## Полезные ссылки
 
