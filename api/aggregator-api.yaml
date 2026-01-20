@@ -100,6 +100,7 @@ components:
           type: string
         event_id:
           type: integer
+          format: int64
         start_ut:
           type: integer
           format: int64

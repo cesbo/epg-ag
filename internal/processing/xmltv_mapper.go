@@ -33,31 +33,27 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 		return xmlTvHeader + string(result), err
 	}
 
-	eventText := *epgEvents[0].Payload
-	event := make(map[string]any)
-	if err := json.Unmarshal([]byte(eventText), &event); err != nil {
-		return "", err
-	}
-
-	channels := event["channels"].([]any)
-	tv.Channel = make([]domain.Channel, 0, len(channels))
-	for _, ch := range channels {
-		channel := ch.(map[string]any)
-		slog.Debug("Processing", "channel", channel)
+	tv.Channel = make([]domain.Channel, 0, len(epgChannels))
+	for _, channel := range epgChannels {
+		slog.Debug("processing", "channel", channel)
 
 		tv.Channel = append(tv.Channel, domain.Channel{
-			ID: channel["id"].(string),
+			ID: channel.Id,
 			DisplayName: []domain.DisplayName{
-				{CharData: channel["name"].(string)},
+				{CharData: channel.Name},
 			},
 		})
 	}
+	slog.Debug("channels are processed")
 
-	events := event["items"].([]any)
-	tv.Programme = make([]domain.Programme, 0, len(events))
-	for _, e := range events {
-		event := e.(map[string]any)
-		slog.Debug("Processing", "event", event)
+	tv.Programme = make([]domain.Programme, 0, len(epgEvents))
+	for _, e := range epgEvents {
+		eventText := *e.Payload
+		slog.Debug("processing", "event", e, "event json", eventText)
+		event := make(map[string]any)
+		if err := json.Unmarshal([]byte(eventText), &event); err != nil {
+			return "", err
+		}
 
 		tv.Programme = append(tv.Programme, domain.Programme{
 			Channel:  event["channel"].(string),
@@ -67,6 +63,8 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 			SubTitle: programmeSubtitle(event),
 		})
 	}
+
+	slog.Debug("events are processed")
 
 	result, err := xml.Marshal(tv)
 	return xmlTvHeader + string(result), err

@@ -37,8 +37,6 @@ const (
 		FROM events
 		;
 	`
-	// WHERE
-	//	? <= stops_at
 
 	QUERY_DELETE_EXPIRED_EVENTS = `
 		DELETE FROM events WHERE stops_at < ?1;
@@ -52,23 +50,23 @@ func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRep
 	}
 }
 
-func (r *sqliteEpgEventRepository) Save(event domain.EpgEvent, payload []byte) error {
-	slog.Debug("Trying to save event...", "event", event)
+func (r *sqliteEpgEventRepository) Save(indexedFields domain.EpgEvent, fullEventJson []byte) error {
+	slog.Debug("trying to save event", "event", indexedFields, "full json", fullEventJson)
 	_, err := r.tx.ExecContext(
 		r.ctx,
 		QUERY_SAVE_EVENT,
-		event.EventId,
-		event.Channel,
-		event.StartUt,
-		event.StopUt,
-		payload,
+		indexedFields.EventId,
+		indexedFields.Channel,
+		indexedFields.StartUt,
+		indexedFields.StopUt,
+		fullEventJson,
 	)
 	slog.Debug(fmt.Sprintf("Event result %v", err))
 	return err
 }
 
-func (r *sqliteEpgEventRepository) GetRelevant(notBefore time.Time) ([]domain.EpgEvent, error) {
-	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS, notBefore.UnixMilli())
+func (r *sqliteEpgEventRepository) GetRelevant(_ time.Time) ([]domain.EpgEvent, error) {
+	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS)
 
 	if err != nil {
 		if err == sql.ErrNoRows {

@@ -26,7 +26,7 @@ type EpgData struct {
 // EpgEvent defines model for EpgEvent.
 type EpgEvent struct {
 	Channel              string                 `json:"channel"`
-	EventId              int                    `json:"event_id"`
+	EventId              int64                  `json:"event_id"`
 	Payload              *string                `json:"payload,omitempty"`
 	StartUt              int64                  `json:"start_ut"`
 	StopUt               int64                  `json:"stop_ut"`
