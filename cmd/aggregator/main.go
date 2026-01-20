@@ -9,7 +9,6 @@ import (
 	"time"
 )
 
-//go:generate go tool oapi-codegen -config ../../configs/openapi.api.cfg.yaml ../../api/aggregator-api.yaml
 //go:generate go tool goxmlstruct --package-name domain --named-types --preserve-order --ignore-namespaces=false --top-level-attributes --output ../../internal/domain/xmltv_types.gen.go ../../assets/epg_example.xml
 
 const (

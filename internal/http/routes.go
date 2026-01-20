@@ -10,16 +10,17 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"strings"
 )
+
+type ErrorResponse struct {
+	Message string `json:"message"`
+}
 
 func Put(w http.ResponseWriter, r *http.Request) {
 	completeInputJSON, err := io.ReadAll(r.Body)
 	if err != nil {
 		slog.Error("failed to extract the request body", "error", err)
-		Put500JSONResponse{
-			Message: "failed to extract the request body",
-		}.VisitPutResponse(w)
+		http.Error(w, "failed to extract the request body", http.StatusInternalServerError)
 		return
 	}
 
@@ -27,10 +28,8 @@ func Put(w http.ResponseWriter, r *http.Request) {
 
 	eventData := domain.EpgData{}
 	if err := json.Unmarshal(completeInputJSON, &eventData); err != nil {
-		slog.Error("failed to decode request: " + err.Error())
-		Put400JSONResponse{
-			Message: "failed to decode request",
-		}.VisitPutResponse(w)
+		slog.Error("failed to decode request", "error", err)
+		http.Error(w, "failed to decode request", http.StatusBadRequest)
 		return
 	}
 
@@ -43,13 +42,11 @@ func Put(w http.ResponseWriter, r *http.Request) {
 
 	if err := action(); err != nil {
 		slog.Error("failed to process EPG event", "error", err)
-		Put500JSONResponse{
-			Message: "failed to process EPG event",
-		}.VisitPutResponse(w)
+		http.Error(w, "failed to process EPG event", http.StatusInternalServerError)
 		return
 	}
 
-	Put201Response{}.VisitPutResponse(w)
+	w.WriteHeader(http.StatusAccepted)
 }
 
 func GetEpgXml(w http.ResponseWriter, r *http.Request) {
@@ -66,17 +63,13 @@ func GetEpgXml(w http.ResponseWriter, r *http.Request) {
 
 	if err := action(); err != nil {
 		slog.Error("failed to process EPG event", "error", err)
-		Put500JSONResponse{
-			Message: "failed to process EPG event",
-		}.VisitPutResponse(w)
+		http.Error(w, "failed to process EPG event", http.StatusInternalServerError)
 		return
 	}
 
-	GetEpgXml200ApplicationxmlResponse{
-		Body:          strings.NewReader(resultXmlTv),
-		ContentLength: int64(len([]byte(resultXmlTv))),
-		Headers: GetEpgXml200ResponseHeaders{
-			Connection: "close",
-		},
-	}.VisitGetEpgXmlResponse(w)
+	w.Header().Set("Content-Type", "application/xml")
+	w.Header().Set("Content-Length", fmt.Sprint(len(resultXmlTv)))
+	w.Header().Set("Connection", "close")
+	w.Write([]byte(resultXmlTv))
+	w.WriteHeader(http.StatusOK)
 }
