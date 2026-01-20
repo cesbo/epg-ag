@@ -1,0 +1,42 @@
+{
+    "channels": [
+        {
+            "id": "a1tn",
+            "name": "CITY 2 TV"
+        }
+    ],
+    "items": [
+        {
+            "stop_ut": 1768128400,
+            "channel": "a1tn",
+            "title": {
+                "en": "CITY Hello",
+                "bg": "CITY Hello"
+            },
+            "category": [],
+            "event_id": 930,
+            "subtitle": {
+                "en": "Super cool tv show 1",
+                "bg": "Super cool tv show 1"
+            },
+            "start_ut": 1768204000,
+            "desc": []
+        },
+        {
+            "stop_ut": 1768204000,
+            "channel": "a1tn",
+            "title": {
+                "en": "CITY How are you?",
+                "bg": "CITY How are you?"
+            },
+            "category": [],
+            "event_id": 931,
+            "subtitle": {
+                "en": "Super cool tv show 2",
+                "bg": "Super cool tv show 2"
+            },
+            "start_ut": 1768264000,
+            "desc": []
+        }
+    ]
+}
