@@ -34,4 +34,8 @@ bin/epg-aggregator --help
 ### XMLTV
 https://wiki.xmltv.org/index.php/XMLTVFormat
 
+#### Официальный, исчерпывающий пример XMLTV
 https://raw.githubusercontent.com/XMLTV/xmltv/refs/heads/master/xmltv.dtd
+
+#### Пример XMLTV от EPG.ONE
+http://epg.one/epg2.xml.gz
