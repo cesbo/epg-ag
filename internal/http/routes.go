@@ -16,10 +16,10 @@ import (
 
 func setupRoutes(r *chi.Mux) {
 	r.Get("/epg.xml", getEpgXml)
-	r.Put("/", put)
+	r.Post("/", processEpgEvents)
 }
 
-func put(w http.ResponseWriter, r *http.Request) {
+func processEpgEvents(w http.ResponseWriter, r *http.Request) {
 	completeInputJSON, err := io.ReadAll(r.Body)
 	if err != nil {
 		slog.Error("failed to extract the request body", "error", err)
