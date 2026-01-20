@@ -14,8 +14,8 @@ const (
 	xmlTvHeader = `<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE tv SYSTEM "xmltv.dtd">`
 
 	sourceInfoUrl     = "https://cesbo.com"
-	sourceInfoName    = "Cesbo EPG Aggregator"
-	generatorInfoName = "Cesbo EPG Aggregator/1.0"
+	sourceInfoName    = "Astra EPG Export"
+	generatorInfoName = "Astra EPG Export/1.0"
 	generatorInfoUrl  = "https://cesbo.com"
 )
 
