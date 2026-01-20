@@ -11,6 +11,9 @@
 ### Как происходит автоудаление данных?
 [autoremove.go](./internal/cron/autoremove.go)
 
+### Где настраиваются HTTP эндпоинты?
+[init.go](./internal/http/init.go)
+
 ---
 
 ## Полезные ссылки

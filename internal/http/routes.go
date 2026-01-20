@@ -13,15 +13,7 @@ import (
 	"strings"
 )
 
-func (s *EpgAggregatorServer) Get(w http.ResponseWriter, r *http.Request) {
-	Get302Response{
-		Headers: Get302ResponseHeaders{
-			Location: "/epg.xml",
-		},
-	}.VisitGetResponse(w)
-}
-
-func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
+func Put(w http.ResponseWriter, r *http.Request) {
 	completeInputJSON, err := io.ReadAll(r.Body)
 	if err != nil {
 		slog.Error("failed to extract the request body", "error", err)
@@ -60,7 +52,7 @@ func (s *EpgAggregatorServer) Put(w http.ResponseWriter, r *http.Request) {
 	Put201Response{}.VisitPutResponse(w)
 }
 
-func (s *EpgAggregatorServer) GetEpgXml(w http.ResponseWriter, r *http.Request) {
+func GetEpgXml(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var resultXmlTv string
 	var err error

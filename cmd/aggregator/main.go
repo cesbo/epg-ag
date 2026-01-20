@@ -10,14 +10,13 @@ import (
 )
 
 //go:generate go tool oapi-codegen -config ../../configs/openapi.api.cfg.yaml ../../api/aggregator-api.yaml
-//go:generate go tool oapi-codegen -config ../../configs/openapi.domain.cfg.yaml ../../api/aggregator-api.yaml
-//go:generate go tool goxmlstruct --package-name domain --named-types --preserve-order --ignore-namespaces=false --top-level-attributes --output ../../internal/domain/epg.gen.go ../../assets/epg_example.xml
+//go:generate go tool goxmlstruct --package-name domain --named-types --preserve-order --ignore-namespaces=false --top-level-attributes --output ../../internal/domain/xmltv_types.gen.go ../../assets/epg_example.xml
 
 const (
 	SUMMARY_APPLICATION_PORT = "Port that is used to serve application"
 	DEFAULT_APPLICATION_PORT = 5000
 
-	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data"
+	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data. 1 week by default"
 	DEFAULT_EXPIRATION_HOURS = 7 * 12 * time.Hour
 
 	SUMMARY_VERBOSE = "Print extended output, useful for debugging and troubleshooting"
