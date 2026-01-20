@@ -5,13 +5,13 @@ import (
 	"database/sql"
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"log/slog"
+	"sort"
 	"time"
 )
 
 func GetCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
-	startingFrom := time.Now()
-	events, err := eventRepository.GetRelevant(startingFrom)
+	events, err := eventRepository.GetRelevant(time.Now())
 	if err != nil {
 		return "", err
 	}
@@ -28,6 +28,13 @@ func GetCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
+	sort.Slice(events, func(i, j int) bool {
+		return events[i].StartUt < events[j].StartUt
+	})
+	sort.Slice(channels, func(i, j int) bool {
+		return channels[i].Id < channels[j].Id
+	})
 
 	return mapToXmlTV(events, channels)
 }
