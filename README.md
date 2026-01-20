@@ -27,8 +27,6 @@ bin/epg-aggregator --help
 ### Где настраиваются HTTP эндпоинты?
 [init.go](./internal/http/init.go)
 
----
-
 ## Полезные ссылки
 
 ### XMLTV
