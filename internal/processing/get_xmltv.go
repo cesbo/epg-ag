@@ -10,6 +10,7 @@ import (
 )
 
 func GetCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
+	slog.Debug("trying to collect xmltv")
 	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
 	events, err := eventRepository.GetRelevant(time.Now())
 	if err != nil {
@@ -28,6 +29,8 @@ func GetCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
+	slog.Debug("channels retrieved")
 
 	sort.Slice(events, func(i, j int) bool {
 		return events[i].StartUt < events[j].StartUt

@@ -22,7 +22,7 @@ const (
 func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (string, error) {
 	var tv domain.Tv
 
-	tv.Date = *millisToXmlTvTime(time.Now().UnixMilli())
+	tv.Date = *millisToXmlTvTime(time.Now().Unix())
 	tv.SourceInfoUrl = sourceInfoUrl
 	tv.SourceInfoName = sourceInfoName
 	tv.GeneratorInfoName = generatorInfoName
@@ -56,9 +56,9 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 		}
 
 		tv.Programme = append(tv.Programme, domain.Programme{
-			Channel:  event["channel"].(string),
-			Start:    *millisToXmlTvTime(int64(event["start_ut"].(float64))),
-			Stop:     millisToXmlTvTime(int64(event["stop_ut"].(float64))),
+			Channel:  e.Channel,
+			Start:    *millisToXmlTvTime(e.StartUt),
+			Stop:     millisToXmlTvTime(e.StopUt),
 			Title:    programmeTitle(event),
 			SubTitle: programmeSubtitle(event),
 		})
@@ -71,7 +71,11 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 }
 
 func programmeTitle(event map[string]any) []domain.Title {
-	titleJson := event["title"].(map[string]any)
+	eventTitle := event["title"]
+	if eventTitle == nil {
+		return []domain.Title{}
+	}
+	titleJson := eventTitle.(map[string]any)
 	titles := make([]domain.Title, 0, len(titleJson))
 	for language, title := range titleJson {
 		titles = append(titles, domain.Title{
@@ -83,7 +87,11 @@ func programmeTitle(event map[string]any) []domain.Title {
 }
 
 func programmeSubtitle(event map[string]any) []domain.SubTitle {
-	subtitleJson := event["subtitle"].(map[string]any)
+	eventSubtitle := event["subtitle"]
+	if eventSubtitle == nil {
+		return []domain.SubTitle{}
+	}
+	subtitleJson := eventSubtitle.(map[string]any)
 	subtitleArray := make([]domain.SubTitle, 0, len(subtitleJson))
 	for language, subtitle := range subtitleJson {
 		subtitleArray = append(subtitleArray, domain.SubTitle{
@@ -95,6 +103,6 @@ func programmeSubtitle(event map[string]any) []domain.SubTitle {
 }
 
 func millisToXmlTvTime(timestamp int64) *string {
-	result := time.UnixMilli(timestamp).Format(timeFormat)
+	result := time.Unix(timestamp, 0).Format(timeFormat)
 	return &result
 }
