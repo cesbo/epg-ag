@@ -1,6 +1,6 @@
 -- +goose Up
 CREATE TABLE events_new (
-    channel_id TEXT PRIMARY KEY REFERENCES channels(channel_id) ON DELETE CASCADE ON UPDATE CASCADE,
+    channel_id TEXT REFERENCES channels(channel_id) ON DELETE CASCADE ON UPDATE CASCADE,
     event_id INTEGER NOT NULL,
     start_at INTEGER NOT NULL,
     stops_at INTEGER NOT NULL,
