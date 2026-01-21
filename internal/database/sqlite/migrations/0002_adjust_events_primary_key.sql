@@ -6,11 +6,6 @@ CREATE TABLE events_new (
     stops_at INTEGER NOT NULL,
     content BLOB NOT NULL
 );
-INSERT INTO events_new (
-    channel_id, event_id, start_at, stops_at, content
-) SELECT
-    channel_id, event_id, start_at, stops_at, content
-FROM events;
 DROP TABLE events;
 ALTER TABLE events_new RENAME TO events;
 
@@ -22,10 +17,5 @@ CREATE TABLE events_new (
     stops_at INTEGER NOT NULL,
     content BLOB NOT NULL
 );
-INSERT INTO events_new (
-    channel_id, event_id, start_at, stops_at, content
-) SELECT
-    channel_id, event_id, start_at, stops_at, content
-FROM events;
 DROP TABLE events;
 ALTER TABLE events_new RENAME TO events;
