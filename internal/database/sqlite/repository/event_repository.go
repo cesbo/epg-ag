@@ -41,6 +41,10 @@ const (
 	QUERY_DELETE_EXPIRED_EVENTS = `
 		DELETE FROM events WHERE stops_at < ?1;
 	`
+
+	QUERY_DELETE_BY_CHANNEL_ID = `
+		DELETE FROM events WHERE channel_id = ?1;
+	`
 )
 
 func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRepository {
@@ -98,6 +102,15 @@ func (r *sqliteEpgEventRepository) Delete(endsBefore time.Time) error {
 		r.ctx,
 		QUERY_DELETE_EXPIRED_EVENTS,
 		endsBefore.UnixMilli(),
+	)
+	return err
+}
+
+func (r *sqliteEpgEventRepository) DeleteByChannelId(channelId string) error {
+	_, err := r.tx.ExecContext(
+		r.ctx,
+		QUERY_DELETE_BY_CHANNEL_ID,
+		channelId,
 	)
 	return err
 }

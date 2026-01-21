@@ -15,4 +15,5 @@ type EpgEventRepository interface {
 	Save(epgEvent domain.EpgEvent, payload []byte) error
 	GetRelevant(notBefore time.Time) ([]domain.EpgEvent, error)
 	Delete(endsBefore time.Time) error
+	DeleteByChannelId(channelId string) error
 }

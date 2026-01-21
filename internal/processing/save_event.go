@@ -22,8 +22,12 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 	// Save all channels
 	if indexedInput.Channels != nil {
 		channelRepo := repository_sqlite.NewChannelRepository(ctx, tx)
+		eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
 		for _, channel := range *indexedInput.Channels {
 			if err := channelRepo.Save(channel); err != nil {
+				return err
+			}
+			if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
 				return err
 			}
 		}
