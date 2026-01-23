@@ -6,7 +6,19 @@ import (
 	"encoding/json"
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
+	"errors"
 	"log/slog"
+)
+
+type channelEventBundle struct {
+	channel domain.EpgChannel
+	events  []domain.EpgEvent
+}
+
+type groupedData = map[string]channelEventBundle
+
+var (
+	MissingChannelsError = errors.New("no channels data in input")
 )
 
 func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, rawInput []byte) error {
@@ -19,36 +31,50 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 
 	slog.Debug("event processing - JSON is parsed")
 
-	// Save all channels
-	if indexedInput.Channels != nil {
-		channelRepo := repository_sqlite.NewChannelRepository(ctx, tx)
-		eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
-		for _, channel := range *indexedInput.Channels {
-			if err := channelRepo.Save(channel); err != nil {
-				return err
-			}
-			if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
-				return err
-			}
+	if indexedInput.Channels == nil || len(*indexedInput.Channels) == 0 {
+		return MissingChannelsError
+	}
+
+	data := groupedData{}
+	for _, channel := range *indexedInput.Channels {
+		data[channel.Id] = channelEventBundle{
+			channel: channel,
 		}
 	}
 
-	slog.Debug("event processing - Channels are processed")
+	for _, event := range *indexedInput.Items {
+		event.Payload = findItemInJson(jsonInput["items"].([]any), event.EventId)
+		if entry, ok := data[event.Channel]; ok {
+			entry.events = append(entry.events, event)
+			data[event.Channel] = entry
+		}
+	}
+	slog.Debug("Normalized map is", "data", data)
 
-	// Save all events
-	if indexedInput.Items != nil && jsonInput["items"] != nil {
-		eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
+	channelRepo := repository_sqlite.NewChannelRepository(ctx, tx)
+	eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
+	for channelId, channelPartition := range data {
+		slog.Debug("processing - start", "channel", channelId)
+		channel := channelPartition.channel
+		if err := channelRepo.Save(channel); err != nil {
+			return err
+		}
+		if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
+			return err
+		}
 
-		for _, event := range *indexedInput.Items {
-			jsonEvent := findItemInJson(jsonInput["items"].([]any), event.EventId)
-			if err := eventRepo.Save(event, jsonEvent); err != nil {
+		slog.Debug("processing - channel saved", "channel", channelId)
+
+		for _, event := range channelPartition.events {
+			if err := eventRepo.Save(event, event.Payload); err != nil {
 				return err
 			}
 		}
+
+		slog.Debug("processing - events saved", "channel", channelId)
 	}
 
-	slog.Debug("Events are processed")
-
+	slog.Debug("All events are processed")
 	return nil
 }
 

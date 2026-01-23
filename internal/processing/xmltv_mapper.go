@@ -48,10 +48,10 @@ func mapToXmlTV(epgEvents []domain.EpgEvent, epgChannels []domain.EpgChannel) (s
 
 	tv.Programme = make([]domain.Programme, 0, len(epgEvents))
 	for _, e := range epgEvents {
-		eventText := *e.Payload
-		slog.Debug("processing", "event", e, "event json", eventText)
+		eventText := e.Payload
+		slog.Debug("processing", "event", e, "event json", string(eventText))
 		event := make(map[string]any)
-		if err := json.Unmarshal([]byte(eventText), &event); err != nil {
+		if err := json.Unmarshal(eventText, &event); err != nil {
 			return "", err
 		}
 

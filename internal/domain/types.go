@@ -17,10 +17,10 @@ type EpgChannel struct {
 
 // Event that happens on channel (mostly, a tv programme)
 type EpgEvent struct {
-	Channel              string                 `json:"channel"`
-	EventId              int64                  `json:"event_id"`
-	Payload              *string                `json:"payload,omitempty"`
-	StartUt              int64                  `json:"start_ut"`
-	StopUt               int64                  `json:"stop_ut"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	Channel string `json:"channel"`
+	EventId int64  `json:"event_id"`
+	StartUt int64  `json:"start_ut"`
+	StopUt  int64  `json:"stop_ut"`
+	// Full json node related to this event
+	Payload []byte `json:"payload,omitempty"`
 }
