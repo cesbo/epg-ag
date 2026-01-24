@@ -6,6 +6,11 @@ type EpgData struct {
 	Items    *[]EpgEvent   `json:"items,omitempty"`
 }
 
+type ChannelEventPartition struct {
+	Channel EpgChannel
+	Events  []EpgEvent
+}
+
 // Channel information
 type EpgChannel struct {
 	// Id ID of the channel in the EPG

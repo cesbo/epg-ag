@@ -11,13 +11,6 @@ import (
 	"log/slog"
 )
 
-type channelEventPartition struct {
-	channel domain.EpgChannel
-	events  []domain.EpgEvent
-}
-
-type groupedData = map[string]channelEventPartition
-
 var (
 	MissingChannelsError = errors.New("no channels data in input")
 )
@@ -36,17 +29,17 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 		return MissingChannelsError
 	}
 
-	data := groupedData{}
+	data := map[string]domain.ChannelEventPartition{}
 	for _, channel := range *indexedInput.Channels {
-		data[channel.Id] = channelEventPartition{
-			channel: channel,
+		data[channel.Id] = domain.ChannelEventPartition{
+			Channel: channel,
 		}
 	}
 
 	for _, event := range *indexedInput.Items {
 		event.Payload = findItemInJson(jsonInput["items"].([]any), event.EventId)
 		if entry, ok := data[event.Channel]; ok {
-			entry.events = append(entry.events, event)
+			entry.Events = append(entry.Events, event)
 			data[event.Channel] = entry
 		}
 	}
@@ -68,23 +61,22 @@ func processDataOfChannel(
 	channelRepo database.EpgChannelRepository,
 	eventRepo database.EpgEventRepository,
 	channelId string,
-	partition channelEventPartition,
+	partition domain.ChannelEventPartition,
 ) error {
 	slog.Debug("processing - start", "channel", channelId)
 
 	// TODO check if partition is cached
 
-	channel := partition.channel
-	if err := channelRepo.Save(channel); err != nil {
+	if err := channelRepo.Save(partition.Channel); err != nil {
 		return err
 	}
-	if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
+	if err := eventRepo.DeleteByChannelId(partition.Channel.Id); err != nil {
 		return err
 	}
 
 	slog.Debug("processing - channel saved", "channel", channelId)
 
-	for _, event := range partition.events {
+	for _, event := range partition.Events {
 		if err := eventRepo.Save(event, event.Payload); err != nil {
 			return err
 		}
