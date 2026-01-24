@@ -15,6 +15,7 @@ const (
 	connectionString = "epg_agg.db"
 
 	// https://theitsolutions.io/blog/modernc.org-sqlite-with-go
+	// https://www.sqlite.org/pragma.html
 	initSQL = `
 		PRAGMA synchronous = NORMAL;
 		PRAGMA temp_store = MEMORY;
