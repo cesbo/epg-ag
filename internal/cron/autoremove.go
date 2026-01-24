@@ -28,7 +28,6 @@ func RepeatAutoremoveTask(expirationWindow time.Duration) {
 
 func dbAutoremoveRoutine(expirationWindow time.Duration) error {
 	ctx := context.Background()
-	ctx.Done()
 	return database_sqlite.DoInTransaction(ctx, func(tx *sql.Tx) error {
 		eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
 		timeOfInterest := time.Now().Add(-expirationWindow)

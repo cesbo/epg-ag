@@ -1,6 +1,13 @@
 package cache
 
-import "epg-aggregator/internal/domain"
+import (
+	"epg-aggregator/internal/domain"
+	"time"
+)
+
+const (
+	cacheExpirationDuration = 1 * 24 * time.Hour
+)
 
 type partitionCache struct {
 }
@@ -15,4 +22,8 @@ func (c *partitionCache) IsCached(v domain.ChannelEventPartition) bool {
 
 func (c *partitionCache) Store(v domain.ChannelEventPartition) {
 
+}
+
+func createCacheKey(partition domain.ChannelEventPartition) string {
+	return ""
 }
