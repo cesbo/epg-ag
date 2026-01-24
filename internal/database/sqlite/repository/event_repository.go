@@ -48,7 +48,7 @@ func NewEpgEventRepository(ctx context.Context, tx *sql.Tx) database.EpgEventRep
 }
 
 func (r *sqliteEpgEventRepository) Save(indexedFields domain.EpgEvent, fullEventJson []byte) error {
-	slog.Debug("trying to save event", "event", indexedFields, "full json", fullEventJson)
+	slog.Debug("trying to save event", "event", indexedFields, "full json", string(fullEventJson))
 	_, err := r.tx.ExecContext(
 		r.ctx,
 		QUERY_SAVE_EVENT,

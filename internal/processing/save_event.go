@@ -4,18 +4,19 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"epg-aggregator/internal/database"
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
 	"errors"
 	"log/slog"
 )
 
-type channelEventBundle struct {
+type channelEventPartition struct {
 	channel domain.EpgChannel
 	events  []domain.EpgEvent
 }
 
-type groupedData = map[string]channelEventBundle
+type groupedData = map[string]channelEventPartition
 
 var (
 	MissingChannelsError = errors.New("no channels data in input")
@@ -37,7 +38,7 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 
 	data := groupedData{}
 	for _, channel := range *indexedInput.Channels {
-		data[channel.Id] = channelEventBundle{
+		data[channel.Id] = channelEventPartition{
 			channel: channel,
 		}
 	}
@@ -54,27 +55,42 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 	channelRepo := repository_sqlite.NewChannelRepository(ctx, tx)
 	eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)
 	for channelId, channelPartition := range data {
-		slog.Debug("processing - start", "channel", channelId)
-		channel := channelPartition.channel
-		if err := channelRepo.Save(channel); err != nil {
+		if err := processDataOfChannel(channelRepo, eventRepo, channelId, channelPartition); err != nil {
 			return err
 		}
-		if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
-			return err
-		}
-
-		slog.Debug("processing - channel saved", "channel", channelId)
-
-		for _, event := range channelPartition.events {
-			if err := eventRepo.Save(event, event.Payload); err != nil {
-				return err
-			}
-		}
-
-		slog.Debug("processing - events saved", "channel", channelId)
 	}
 
 	slog.Debug("All events are processed")
+	return nil
+}
+
+func processDataOfChannel(
+	channelRepo database.EpgChannelRepository,
+	eventRepo database.EpgEventRepository,
+	channelId string,
+	partition channelEventPartition,
+) error {
+	slog.Debug("processing - start", "channel", channelId)
+
+	// TODO check if partition is cached
+
+	channel := partition.channel
+	if err := channelRepo.Save(channel); err != nil {
+		return err
+	}
+	if err := eventRepo.DeleteByChannelId(channel.Id); err != nil {
+		return err
+	}
+
+	slog.Debug("processing - channel saved", "channel", channelId)
+
+	for _, event := range partition.events {
+		if err := eventRepo.Save(event, event.Payload); err != nil {
+			return err
+		}
+	}
+
+	slog.Debug("processing - events saved", "channel", channelId)
 	return nil
 }
 
