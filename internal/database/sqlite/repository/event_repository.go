@@ -62,7 +62,7 @@ func (r *sqliteEpgEventRepository) Save(indexedFields domain.EpgEvent, fullEvent
 	return err
 }
 
-func (r *sqliteEpgEventRepository) GetRelevant(_ time.Time) ([]domain.EpgEvent, error) {
+func (r *sqliteEpgEventRepository) GetAll() ([]domain.EpgEvent, error) {
 	rows, err := r.tx.QueryContext(r.ctx, QUERY_GET_RELEVANT_EVENTS)
 
 	if err != nil {

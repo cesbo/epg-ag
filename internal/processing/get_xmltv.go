@@ -6,13 +6,12 @@ import (
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"log/slog"
 	"sort"
-	"time"
 )
 
 func GetCompleteEpg(ctx context.Context, tx *sql.Tx) (string, error) {
 	slog.Debug("trying to collect xmltv")
 	eventRepository := repository_sqlite.NewEpgEventRepository(ctx, tx)
-	events, err := eventRepository.GetRelevant(time.Now())
+	events, err := eventRepository.GetAll()
 	if err != nil {
 		return "", err
 	}
