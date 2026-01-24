@@ -7,12 +7,15 @@ import (
 	"epg-aggregator/internal/database"
 	repository_sqlite "epg-aggregator/internal/database/sqlite/repository"
 	"epg-aggregator/internal/domain"
+	"epg-aggregator/internal/processing/cache"
 	"errors"
 	"log/slog"
 )
 
 var (
 	MissingChannelsError = errors.New("no channels data in input")
+
+	partitionCache = cache.NewPartitionCache()
 )
 
 func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, rawInput []byte) error {
@@ -66,6 +69,10 @@ func processDataOfChannel(
 	slog.Debug("processing - start", "channel", channelId)
 
 	// TODO check if partition is cached
+	if partitionCache.IsCached(partition) {
+		slog.Debug("processing - channel data is cached, skip", "channel", channelId)
+		return nil
+	}
 
 	if err := channelRepo.Save(partition.Channel); err != nil {
 		return err
@@ -82,6 +89,7 @@ func processDataOfChannel(
 		}
 	}
 
+	partitionCache.Store(partition)
 	slog.Debug("processing - events saved", "channel", channelId)
 	return nil
 }
