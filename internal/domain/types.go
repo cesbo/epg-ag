@@ -27,5 +27,5 @@ type EpgEvent struct {
 	StartUt int64  `json:"start_ut"`
 	StopUt  int64  `json:"stop_ut"`
 	// Full json node related to this event
-	Payload []byte `json:"payload,omitempty"`
+	Payload []byte `json:"-"`
 }

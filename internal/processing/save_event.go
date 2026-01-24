@@ -46,7 +46,6 @@ func ProcessEvent(ctx context.Context, tx *sql.Tx, indexedInput domain.EpgData, 
 			data[event.Channel] = entry
 		}
 	}
-	slog.Debug("Normalized map is", "data", data)
 
 	channelRepo := repository_sqlite.NewChannelRepository(ctx, tx)
 	eventRepo := repository_sqlite.NewEpgEventRepository(ctx, tx)

@@ -1,6 +1,10 @@
 package cache
 
 import (
+	"bytes"
+	"crypto/sha512"
+	"encoding/gob"
+	"encoding/hex"
 	"epg-aggregator/internal/domain"
 	"log/slog"
 	"time"
@@ -16,6 +20,8 @@ type partitionCache struct {
 	cache *cache2go.CacheTable
 }
 
+type hashType = string
+
 func NewPartitionCache() Cache[domain.ChannelEventPartition] {
 	return &partitionCache{
 		cache: cache2go.Cache("events-channels"),
@@ -29,7 +35,7 @@ func (c *partitionCache) IsCached(v domain.ChannelEventPartition) bool {
 	}
 
 	incomingKey := createCacheKey(v)
-	return incomingKey == currentKey.Data().(string)
+	return incomingKey != "" && incomingKey == currentKey.Data().(hashType)
 }
 
 func (c *partitionCache) Store(v domain.ChannelEventPartition) {
@@ -38,7 +44,13 @@ func (c *partitionCache) Store(v domain.ChannelEventPartition) {
 	c.cache.Add(v.Channel.Id, cacheExpirationDuration, key)
 }
 
-func createCacheKey(partition domain.ChannelEventPartition) string {
-	// TODO реализовать хэш функцию
-	return partition.Channel.Name
+func createCacheKey(partition domain.ChannelEventPartition) hashType {
+	var buf bytes.Buffer
+	enc := gob.NewEncoder(&buf)
+	if err := enc.Encode(partition); err != nil {
+		return ""
+	}
+
+	hash := sha512.Sum512(buf.Bytes())
+	return hex.EncodeToString(hash[:])
 }

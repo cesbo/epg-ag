@@ -27,6 +27,13 @@ func processEpgEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	completeInputJSON, err = jsonWithSortedFields(completeInputJSON)
+	if err != nil {
+		slog.Error("failed to process the request body", "error", err)
+		http.Error(w, "failed to process the request body", http.StatusInternalServerError)
+		return
+	}
+
 	slog.Debug(fmt.Sprintf("Got the json:\n%s", completeInputJSON))
 
 	eventData := domain.EpgData{}
