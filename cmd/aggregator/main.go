@@ -30,7 +30,7 @@ const (
 func main() {
 	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, SUMMARY_APPLICATION_PORT)
 	expireArg := flag.Duration("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
-	dbFolderArg := flag.String("db_folder", DEFAULT_DB_LOCATION, SUMMARY_DB_LOCATION)
+	dbFolderArg := flag.String("db_folder", DEFAULT_DB_FOLDER, SUMMARY_DB_FOLDER)
 	verboseArg := flag.Bool("verbose", DEFAULT_VERBOSE, SUMMARY_VERBOSE)
 
 	flag.Parse()
