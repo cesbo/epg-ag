@@ -20,8 +20,8 @@ const (
 	SUMMARY_EXPIRATION_HOURS = "Duration to store the parts of EPG data"
 	DEFAULT_EXPIRATION_HOURS = 7 * 12 * time.Hour
 
-	SUMMARY_DB_LOCATION = "Path to the folder where aggregator's database will be stored. Default is next to the application"
-	DEFAULT_DB_LOCATION = ""
+	SUMMARY_DB_FOLDER = "Path to the folder where aggregator's database will be stored. Default is next to the application"
+	DEFAULT_DB_FOLDER = ""
 
 	SUMMARY_VERBOSE = "Print extended output, useful for debugging and troubleshooting"
 	DEFAULT_VERBOSE = false
@@ -30,7 +30,7 @@ const (
 func main() {
 	portArg := flag.Int("port", DEFAULT_APPLICATION_PORT, SUMMARY_APPLICATION_PORT)
 	expireArg := flag.Duration("expire", DEFAULT_EXPIRATION_HOURS, SUMMARY_EXPIRATION_HOURS)
-	dbLocationArg := flag.String("db_location", DEFAULT_DB_LOCATION, SUMMARY_DB_LOCATION)
+	dbFolderArg := flag.String("db_folder", DEFAULT_DB_LOCATION, SUMMARY_DB_LOCATION)
 	verboseArg := flag.Bool("verbose", DEFAULT_VERBOSE, SUMMARY_VERBOSE)
 
 	flag.Parse()
@@ -39,16 +39,16 @@ func main() {
 		slog.SetLogLoggerLevel(slog.LevelDebug)
 	}
 
-	if *dbLocationArg == "" {
+	if *dbFolderArg == "" {
 		currentLocation, err := os.Executable()
 		if err != nil {
 			panic(err)
 		}
 		location := path.Dir(currentLocation)
-		dbLocationArg = &location
+		dbFolderArg = &location
 	}
 
-	if err := database_sqlite.InitDatabase(*dbLocationArg); err != nil {
+	if err := database_sqlite.InitDatabase(*dbFolderArg); err != nil {
 		slog.Error("failed to initialize the database connection", "error", err)
 		panic(err)
 	}
