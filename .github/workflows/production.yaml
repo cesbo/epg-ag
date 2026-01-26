@@ -37,8 +37,7 @@ jobs:
           CGO_ENABLED: 1
           CC: /usr/bin/musl-gcc
         run: |
-          VERSION=${GITHUB_REF_NAME#v}
-          bash scripts/build.go
+          bash scripts/build.sh
 
       - name: Release
         uses: softprops/action-gh-release@v2
