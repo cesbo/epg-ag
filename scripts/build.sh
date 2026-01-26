@@ -4,10 +4,10 @@ go generate cmd/aggregator/main.go
 
 echo Building EPG aggregator binary...
 
-GOARCH=amd64 GOOS=linux \
+GOARCH=amd64 GOOS=linux CGO_ENABLED=1 \
     go build \
         -trimpath \
         -ldflags "-s -w -linkmode external -extldflags -static" \
         -v \
         -o bin/epg-aggregator \
-        cmd/aggregator/*.go
+        ./cmd/aggregator
